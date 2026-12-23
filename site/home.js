@@ -35,7 +35,7 @@ const TEXT={
 };
 const ROWS={all:['umd','reported','claims','hhs','sec'],financial:['umd','claims','sec'],warnings:['exploited','published','npm']};
 
-let data={},year,lastMonth,quarters=[],counts={},view='all';
+let creditUnions=null,data={},year,lastMonth,quarters=[],counts={},view='all';
 
 // ---- Counting ----
 const quarterOf=p=>p.slice(0,4)+' Q'+Math.ceil(+p.slice(5,7)/3);
@@ -128,14 +128,14 @@ function headline(){
  return `Documented cyberattacks ${direction(c.umd)} in ${year}${join} healthcare hacking breaches ${direction(c.hhs)}`;
 }
 function render(){
- if(location.hash==='#financial')view='financial';else if(location.hash==='#all'||!location.hash)view='all';
+ if(location.hash==='#financial'||location.hash==='#credit-unions')view='financial';else if(location.hash==='#all'||!location.hash)view='all';
  const c=counts[view],fin=view==='financial';
  $('title').textContent=headline();
  $('rowsTitle').textContent=fin?'Attacks on US financial institutions':'US cyberattacks compared with a year earlier';
  $('rowsText').textContent=(lastMonth===12?'Each row compares full years.':lastMonth===1?'Each row compares January only.':`Each row compares the same ${NUMBERS[lastMonth]} months, January to ${MONTHS[lastMonth-1]}.`)+(fin?' Sources define the group differently, but it generally covers banks, lenders, insurers and investment firms.':'');
  $('barsText').textContent=`Each small bar is three months, through ${quarterName(quarters.at(-1)).split(' to ')[1]}. Dark blue bars are ${year}.`;
  $('rows').innerHTML=heading()+ROWS[view].map(k=>row(k,c[k],!fin&&k==='claims')).join('');
- $('filings').hidden=!fin||!data.sec;
+ $('filings').hidden=!fin||!data.sec;$('credit-unions').hidden=$('creditUnionLink').hidden=!fin||!creditUnions;
  document.querySelectorAll('.sw a').forEach(a=>a.hash==='#'+view?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
  const keys=ROWS[view].filter(k=>c[k]);
  $('quarters').innerHTML='<thead><tr><th>Quarter</th>'+keys.map(k=>`<th>${TEXT[k][0].replace(' (unproven)','')}</th>`).join('')+'</tr></thead><tbody>'+quarters.map((q,i)=>`<tr><td>${q}</td>${keys.map(k=>`<td>${fmt(c[k].quarters[i])}</td>`).join('')}</tr>`).reverse().join('')+'</tbody>';
@@ -147,13 +147,23 @@ function renderFixed(){
  const name=s=>{s=s.replace(/\s+\(.*/,'');return s===s.toUpperCase()?s.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()):s};
  const day=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
  if(data.sec)$('filingList').innerHTML=data.sec.rows.filter(r=>r.form==='8-K'&&r.sector==='Financial services'&&r.date>=String(year-1)&&/^https:\/\/www\.sec\.gov\//.test(r.url)).sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<li><a href="${esc(r.url)}">${esc(name(r.company))}</a><span>${day(r.date)}</span></li>`).join('');
- $('sources').innerHTML='<thead><tr><th>Measure</th><th>Data through</th><th>Status</th></tr></thead><tbody>'+Object.keys(SOURCES).map(k=>{const d=data[k],status=d?M.updateLabel(SOURCES[k].updated(d),d.warning||''):'Unavailable';return `<tr><td>${TEXT[k][0]}</td><td>${d?esc(SOURCES[k].through(d)):'—'}</td><td${/WARNING|Unavailable/.test(status)?' class="warn"':''}>${esc(status)}</td></tr>`}).join('')+'</tbody>';
+ $('sources').innerHTML='<thead><tr><th>Measure</th><th>Data through</th><th>Status</th></tr></thead><tbody>'+Object.keys(SOURCES).map(k=>{const d=data[k],status=d?M.updateLabel(SOURCES[k].updated(d),d.warning||''):'Unavailable';return `<tr><td>${TEXT[k][0]}</td><td>${d?esc(SOURCES[k].through(d)):'—'}</td><td${/WARNING|Unavailable/.test(status)?' class="warn"':''}>${esc(status)}</td></tr>`}).join('')+(creditUnions?`<tr><td>Credit union cyber incidents</td><td>${esc(creditUnions.years.at(-1).end)}</td><td>Last updated: ${esc(creditUnions.updatedAt)} · yearly report</td></tr>`:'')+'</tbody>';
+}
+// Credit unions: yearly totals typed in by hand from NCUA's reports. Kept apart from every other count.
+const validCreditUnions=d=>Array.isArray(d.years)&&d.years.length>1&&d.years.every(y=>Number.isSafeInteger(y.incidents)&&isDay(y.start)&&isDay(y.end)&&/^https:\/\/ncua\.gov\//.test(y.url));
+function renderCreditUnions(){
+ const [a,b]=creditUnions.years.slice(-2),first=creditUnions.firstMonths,short=y=>[y.start,y.end].map(d=>MONTHS[+d.slice(5,7)-1].slice(0,3)+' '+d.slice(0,4)).join(' – ');
+ const link=y=>`<a href="${esc(y.url)}">${y.end.slice(0,4)} report</a>`;
+ $('creditUnionRow').innerHTML=`<div class="row hd"><span>What is counted</span><span>${short(a)}</span><span>${short(b)}</span><span>Change</span><span>When the rule was new</span></div>
+<div class="row"><div><h3>Credit union cyber incidents</h3><p>Includes ransomware, email scams, ATM attacks and incidents at outside companies. NCUA ${link(a)}, ${link(b)}</p></div><div class="n"><span class="l">${short(a)}</span>${fmt(a.incidents)}</div><div class="n now"><span class="l">${short(b)}</span>${fmt(b.incidents)}</div><div class="c">${change({before:a.incidents,now:b.incidents})}</div>${first?`<p class="tr">Credit unions reported ${fmt(first.incidents)} incidents in the first eight months, September 2023 to May 1, 2024. About ${first.thirdPartyPercent}% involved an outside company. <a href="${esc(first.url)}">NCUA 2024 report</a></p>`:''}</div>`;
 }
 async function start(){
+ const creditUnionFile=fetch('credit-unions.json',{signal:AbortSignal.timeout(25000)}).then(r=>r.ok?r.json():null).then(d=>{if(d&&validCreditUnions(d)){creditUnions=d;renderCreditUnions()}}).catch(e=>console.error('credit-unions.json',e));
  await Promise.all(Object.entries(SOURCES).map(async([key,s])=>{
   try{const r=await fetch(s.file,{signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(!s.valid(d))throw Error('unexpected format');data[key]=d}
   catch(e){console.error(s.file,e)}
  }));
+ await creditUnionFile;
  const last=Object.keys(data).map(k=>SOURCES[k].last(data[k])).sort()[0];
  if(!last){$('rowsText').textContent='The data could not be loaded. Please try again later.';$('ransomware').hidden=true;return}
  year=+last.slice(0,4);lastMonth=+last.slice(5,7);
@@ -162,6 +172,7 @@ async function start(){
  counts={all:count(ROWS.all,false),financial:count(ROWS.financial,true),warnings:count(ROWS.warnings,false)};
  renderFixed();render();
  addEventListener('hashchange',render);
+ if(location.hash==='#credit-unions')$('credit-unions').scrollIntoView();
  new ResizeObserver(()=>drawChart()).observe($('chart'));
 }
 

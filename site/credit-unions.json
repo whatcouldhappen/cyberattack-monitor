@@ -1,0 +1,9 @@
+{
+  "source": "National Credit Union Administration (NCUA), Cybersecurity and Credit Union System Resilience Reports",
+  "updatedAt": "2026-12-23",
+  "years": [
+    {"label": "May 2024 to April 2025", "start": "2024-05-01", "end": "2025-04-30", "incidents": 539, "url": "https://ncua.gov/news/publication-search/cybersecurity/2025-cybersecurity-and-credit-union-system-resilience-report"},
+    {"label": "May 2025 to April 2026", "start": "2025-05-01", "end": "2026-04-30", "incidents": 588, "url": "https://ncua.gov/news/publication-search/cybersecurity/2026-cybersecurity-and-credit-union-system-resilience-report"}
+  ],
+  "firstMonths": {"start": "2023-09-01", "end": "2024-05-01", "incidents": 892, "thirdPartyPercent": 73, "url": "https://ncua.gov/files/publications/regulation-supervision/cybersecurity-credit-union-system-resilience-2024.pdf"}
+}
