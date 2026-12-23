@@ -46,6 +46,8 @@ footer{background:var(--navy);color:#c2d3e4;font-size:14px;padding-block:20px}
 .cyber-nav div{max-width:1180px;margin:auto;padding:4px 0 4px clamp(16px,3vw,36px);display:flex;scrollbar-width:thin;overflow-x:auto;gap:0 13px}
 .cyber-nav a{flex:none;padding:9px 0 7px;line-height:1.35;font-size:14px;font-weight:600;text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}.cyber-nav small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
 .cyber-nav a:hover{border-color:var(--line)}.cyber-nav a[aria-current=page]{color:var(--ink);border-color:var(--s1)}
-@media(max-width:760px){.cyber-nav div{gap:0 20px}.cyber-nav a{font-size:15px}}
 #creditUnionRow .l{max-width:5.6em}
 .plot svg{height:300px}#fincen .warn{margin-bottom:8px;max-width:70ch}#fincen th{white-space:normal;vertical-align:bottom}#fincen td,#fincen th{padding-inline:6px 0}#fincen:not([hidden])+section .in{border-top:1px solid var(--line);padding-top:32px;margin-top:-32px}
+/* Ten page links: two rows of five on a wide screen, one sliding row on a small one */
+@media(min-width:901px){.cyber-nav div{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;overflow:visible;padding-right:36px}.cyber-nav a{justify-self:start}}
+@media(max-width:900px){.cyber-nav div{gap:0 20px}.cyber-nav a{font-size:15px}}

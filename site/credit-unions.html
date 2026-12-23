@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Credit union cyber incidents | US Cyberattack Monitor</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="in"><div class="top"><b>US Cyberattack Monitor</b></div><h1>Credit union cyber incidents</h1><p>Serious incidents that credit unions reported to their federal regulator. Source: National Credit Union Administration (NCUA).</p></div></header>
+<nav class="cyber-nav" aria-label="Pages"><div><a href="index.html">Home<small>Summary</small></a><a href="documented.html">Documented attacks<small>Univ. of Maryland</small></a><a href="ransomware.html">Reported ransomware<small>Comparitech</small></a><a href="claims.html">Ransomware claims<small>Ransomware.live</small></a><a href="activity.html">Attack traffic (DDoS)<small>Cloudflare</small></a><a href="healthcare.html">Healthcare breaches<small>HHS (health dept.)</small></a><a href="credit-unions.html" aria-current="page">Credit unions<small>NCUA (credit union regulator)</small></a><a href="sec.html">Company notices<small>SEC, public firms</small></a><a href="flaws.html">Security flaws<small>Our World in Data</small></a><a href="csis.html">Major incidents<small>CSIS think tank</small></a></div></nav>
+<main>
+<p class="radar-state" id="sourceUpdated" role="status">Last updated: checking…</p>
+<section class="panel">
+ <h2>Incidents reported each year</h2>
+ <p>NCUA counts from May to April. It publishes only a yearly total, not the individual reports.</p>
+ <p id="cuState" role="status">Loading source data…</p>
+ <div id="cuData" hidden>
+  <section class="kpis source-kpis" id="cuFigures"></section>
+  <h3>Average per month</h3>
+  <p>The first period covers only eight months, so monthly averages are a fairer comparison than totals.</p>
+  <div id="cuChart" class="source-chart"></div>
+  <h3>The numbers</h3>
+  <div class="table-wrap"><table><thead><tr><th>Period</th><th>Incidents</th><th>Average per month</th><th>Source</th></tr></thead><tbody id="cuRows"></tbody></table></div>
+ </div>
+</section>
+<section class="panel soft"><h2>Measurement notes</h2><ul>
+ <li>Since September 1, 2023, federally insured credit unions must tell NCUA about a serious cyber incident within 72 hours. That includes a major loss of data, a disruption of vital member services or a serious effect on operations.</li>
+ <li>The totals include incidents at outside companies that credit unions rely on, so one incident may be reported by many credit unions. <span id="cuShare"></span></li>
+ <li>These are reported incidents, not confirmed attacks. They include ransomware, email scams and ATM attacks.</li>
+ <li>The totals are not added to any other number on this site. Some of the same incidents may also appear in the bank and credit union reports on the <a href="index.html#fincen">home page</a>.</li>
+ <li>New totals are added by hand once a year, after NCUA publishes its report to Congress.</li>
+</ul><p><a href="https://ncua.gov/regulation-supervision/regulatory-compliance-resources/cybersecurity-resources/cyber-incident-reporting-guide">NCUA reporting rules</a></p></section>
+</main>
+<footer><div class="in">Independent analysis of public data. Recent counts can rise as late reports arrive. Not an official site of any source listed here.</div></footer>
+<script src="periods.js"></script><script src="credit-unions.js"></script>
+</body>
+</html>
