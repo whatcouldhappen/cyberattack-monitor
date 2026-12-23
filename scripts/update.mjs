@@ -99,8 +99,8 @@ async function radar(token,scope,layer,days,interval,mode){
  const start=new Date(end.getTime()-days*86400000);if(interval==='1w')start.setUTCDate(start.getUTCDate()+((8-start.getUTCDay())%7));
  const q=new URLSearchParams({dateStart:start.toISOString(),dateEnd:end.toISOString(),aggInterval:interval,normalization:total?'MIN0_MAX':'PERCENTAGE',format:'JSON'});
  if(scope==='us'){q.set('location','US');q.set('direction','TARGET')}
- const r=await fetch('https://api.cloudflare.com/client/v4/radar/attacks/layer'+layer+(total?'/timeseries?':'/timeseries_groups/INDUSTRY?')+q,{headers:{Authorization:'Bearer '+token,Accept:'application/json'},signal:AbortSignal.timeout(20000)});
- if(!r.ok)throw Error('HTTP '+r.status);
+ const r=await fetch('https://api.cloudflare.com/client/v4/radar/attacks/layer'+layer+(total?'/timeseries?':'/timeseries_groups/INDUSTRY?')+q,{headers:{Authorization:'Bearer '+token,Accept:'application/json'},signal:AbortSignal.timeout(60000)});
+ if(!r.ok){const why=await r.json().then(b=>b.errors.map(e=>e.message).join('; ')).catch(()=>'');throw Error('HTTP '+r.status+' '+why.replace(/\s+/g,' ').slice(0,300))}
  const body=await r.json(),meta=body.result?.meta,s=body.result?.serie_0;
  if(!body.success||!Array.isArray(s?.timestamps)||!s.timestamps.length||meta?.normalization!==(total?'MIN0_MAX':'PERCENTAGE'))throw Error('unexpected response');
  const ok=(a,max)=>Array.isArray(a)&&a.length===s.timestamps.length&&a.every(v=>v===null||v===''||(Number(v)>=0&&Number(v)<=max));
