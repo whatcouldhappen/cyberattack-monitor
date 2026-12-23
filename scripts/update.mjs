@@ -71,6 +71,20 @@ function aggregateClaimsResponses(responses,now){
  return {source:'Ransomware.live',generated:now.toISOString(),start:FIRST_YEAR+'-01-01',through,monthly:[...groups.values()].sort((a,b)=>a.period.localeCompare(b.period)||a.sector.localeCompare(b.sector))};
 }
 
+// Our World in Data charts. The last month in each file is complete; the site adds up quarters and years itself.
+const OWID={exploited:'vulnerabilities-added-to-us-list-used-in-attacks',published:'vulnerabilities-published-cve-list',npm:'malicious-npm-packages'};
+async function getOwid(slug){
+ const base='https://ourworldindata.org/grapher/'+slug,query='?v=1&csvType=full&useColumnShortNames=true';
+ const get=async ext=>{const r=await fetch(base+ext+query,{signal:AbortSignal.timeout(30000)});if(!r.ok)throw Error('HTTP '+r.status);return r};
+ const lines=(await (await get('.csv')).text()).trim().split(/\r?\n/),meta=await (await get('.metadata.json')).json();
+ const columns=Object.values(meta.columns||{}),updated=columns[0]?.lastUpdated;
+ if(columns.length!==1||!/^\d{4}-\d{2}-\d{2}$/.test(updated))throw Error('metadata schema');
+ const monthly=lines.slice(1).map(line=>{const cells=line.split(','),count=Number(cells.at(-1)),period=cells.at(-2).slice(0,7);
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)||cells.at(-1)===''||!Number.isSafeInteger(count)||count<0)throw Error('data schema');return {period,count}}).sort((a,b)=>a.period.localeCompare(b.period));
+ if(monthly.length<24||new Set(monthly.map(r=>r.period)).size!==monthly.length||monthly.at(-1).period>=new Date().toISOString().slice(0,7))throw Error('unexpected months');
+ return {source:'Our World in Data',url:base,updated,generated:new Date().toISOString(),monthly};
+}
+
 async function refresh(name,file,get,check=()=>{}){
  const old=await load(file);
  try{const d=await get();check(d,old);await save(file,d);console.log('OK      '+name)}
@@ -106,8 +120,10 @@ async function claims(key){
 }
 
 await mkdir(root+'api/radar',{recursive:true});
+await mkdir(root+'api/owid',{recursive:true});
 await refresh('Comparitech','api/ransomware.json',getRansomware);
 await refresh('SEC EDGAR','api/sec-incidents.json',getSec);
+for(const [name,slug] of Object.entries(OWID))await refresh('Our World in Data '+name,'api/owid/'+name+'.json',()=>getOwid(slug),(d,o)=>{if(o&&d.monthly.length<o.monthly.length)throw Error('fewer months than before; not saved')});
 
 const token=process.env.CLOUDFLARE_RADAR_TOKEN;
 if(!token)console.log('SKIPPED Cloudflare Radar: add the CLOUDFLARE_RADAR_TOKEN secret');

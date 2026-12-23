@@ -8,6 +8,7 @@ The **Update and publish** job (Actions tab) runs every morning.
 | Source | Updates | Needs a secret |
 |---|---|---|
 | Comparitech, SEC EDGAR | Daily | No |
+| Our World in Data (three Security Flaws charts) | Checked daily; new data about monthly | No |
 | Cloudflare Radar | Daily | `CLOUDFLARE_RADAR_TOKEN` |
 | Ransomware.live | Weekly | `RANSOMWARE_LIVE_API_KEY` |
 | University of Maryland, HHS, CSIS | By hand | No |
