@@ -138,6 +138,7 @@ const token=onlyKey(process.env.CLOUDFLARE_RADAR_TOKEN);
 if(/\s/.test(token))console.log('::warning::CLOUDFLARE_RADAR_TOKEN holds more than a key. Save it again with only the key.');
 if(!token){console.log('SKIPPED Cloudflare Radar: add the CLOUDFLARE_RADAR_TOKEN secret');for(const f of await radarFiles())await pause('api/radar/'+f)}
 else for(const [scope,layer] of [['us',3],['world',3],['world',7]])for(const [days,interval] of [[30,'1w'],[30,'1d'],[90,'1w'],[90,'1d'],[364,'1w']])for(const mode of ['share','total']){
+ if(layer===7&&interval==='1w'&&mode==='share')continue; // Cloudflare gives these industry shares by day only
  const id=[scope,layer,days,interval,mode].join('-');
  await refresh('Radar '+id,'api/radar/'+id+'.json',()=>radar(token,scope,layer,days,interval,mode));await sleep(300);
 }
