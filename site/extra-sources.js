@@ -50,7 +50,7 @@ for(const id of ['extraFilter','extraEntity','extraHistory','extraGroup','extraC
  try{
   const r=await fetch(hhs?'hhs-snapshot.json':api,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error();const d=await r.json();
   if(!Array.isArray(d.monthly)||!/^\d{4}-\d{2}-\d{2}$/.test(d.start)||!/^\d{4}-\d{2}-\d{2}$/.test(d.through)||!d.monthly.every(x=>/^\d{4}-\d{2}$/.test(x.period)&&(hhs?number(x.breaches)&&number(x.people)&&number(x.unknown)&&number(x.potentialPlaceholders)&&typeof x.type==='string'&&typeof x.entity==='string':number(x.claims)&&typeof x.sector==='string')))throw Error();
-  data=d;M.updated(hhs?d.updatedAt||d.snapshotDate:d.generated,d.warning);
+  data=d;if(hhs)M.updated(d.updatedAt||d.snapshotDate,d.warning);else M.updatedFrom(d,d.generated);
   if(hhs){
    const labels=[...new Set(d.monthly.flatMap(x=>parts(x.type)))].filter(x=>x!=='Hacking/IT Incident').sort();
    for(const s of labels)$('extraFilter').append(new Option(s,s));
@@ -58,7 +58,7 @@ for(const id of ['extraFilter','extraEntity','extraHistory','extraGroup','extraC
    $('extraState').textContent='Snapshot '+d.snapshotDate+' · Submission dates '+d.start+' to '+d.through+' · '+M.fmt(d.uniqueRows)+' unique reports ('+M.fmt(d.duplicatesRemoved)+' exact duplicates removed).';
   }else{
    for(const s of [...new Set(d.monthly.map(x=>x.sector))].sort())$('extraFilter').append(new Option(s,s));
-   $('extraState').textContent='Stored aggregate snapshot '+d.generated.slice(0,10)+' · Discovery dates queried '+d.start+' to '+d.through+' · U.S. claims only. No victim records are displayed.';
+   $('extraState').textContent='Claims found from '+d.start+' to '+M.lastDay(d)+' · US claims only. No victim records are displayed.';
   }
   $('extraData').hidden=false;render();
  }catch{

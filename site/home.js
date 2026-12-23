@@ -18,7 +18,7 @@ const SOURCES={
   // [2 = event date, date, 1 = original collection method, industry, type, count]
   count:(d,fin)=>d.counts.filter(r=>r[0]===2&&r[2]===1&&(!fin||r[3]==='Finance and Insurance')).map(r=>[r[1],r[5]])},
  reported:{file:'api/ransomware.json',valid:monthly,last:d=>M.preliminaryCutoff(d.monthly.at(-1).period).slice(0,7),through:d=>d.monthly.at(-1).period+' (last two months preliminary)',updated:d=>d.generated,count:d=>d.monthly.map(r=>[r.period,r.incident_count])},
- claims:{file:'claims-summary.json',valid:d=>monthly(d)&&isDay(d.through),last:d=>month(d.through),through:d=>d.through,updated:d=>d.generated,count:(d,fin)=>d.monthly.filter(r=>!fin||r.sector==='Financial Services').map(r=>[r.period,r.claims])},
+ claims:{file:'claims-summary.json',valid:d=>monthly(d)&&isDay(d.through),last:d=>month(d.through),through:d=>M.lastDay(d),updated:d=>d.generated,count:(d,fin)=>d.monthly.filter(r=>!fin||r.sector==='Financial Services').map(r=>[r.period,r.claims])},
  hhs:{file:'hhs-snapshot.json',valid:d=>monthly(d)&&isDay(d.through),last:d=>month(d.through),through:d=>d.through,updated:d=>d.updatedAt||d.snapshotDate,count:d=>d.monthly.filter(r=>r.type.includes('Hacking/IT Incident')).map(r=>[r.period,r.breaches])},
  sec:{file:'api/sec-incidents.json',valid:d=>Array.isArray(d.rows)&&isDay(d.through),last:d=>month(d.through),through:d=>d.through,updated:d=>d.generated,count:(d,fin)=>d.rows.filter(r=>r.form==='8-K'&&(!fin||r.sector==='Financial services')).map(r=>[r.date,1])},
  exploited:owid('exploited'),published:owid('published'),npm:owid('npm')
@@ -61,7 +61,7 @@ function change(c){
  return p?(p>0?'▲ Up ':'▼ Down ')+Math.abs(p)+'%':'About the same';
 }
 function row(key,c,sub){
- const [name,about,source,page]=TEXT[key],first=`<div><h3>${name}</h3><p>${about} <a href="${page}">${source}</a></p></div>`;
+ const [name,about,source,page]=TEXT[key],old=M.paused(data[key]),first=`<div><h3>${name}</h3><p>${about} <a href="${page}">${source}</a></p>${old?`<p class="warn">${old}</p>`:''}</div>`;
  if(!c)return `<div class="row${sub?' sub':''}">${first}<p class="warn" style="grid-column:2/-1">Data unavailable right now.</p></div>`;
  const top=Math.max(1,...c.quarters),years=[...new Set(quarters.map(q=>q.slice(0,4)))];
  const bars=c.quarters.map((n,i)=>`<i class="${quarters[i].startsWith(year)?'y':''}" style="--h:${100*n/top}%" data-tip="${quarterName(quarters[i])}: ${fmt(n)}"></i>`).join('');
@@ -117,6 +117,7 @@ function chartWords(){
   const q=c.claims.quarters,high=Math.max(...q);
   $('notes').innerHTML=`<li>The highest quarter was ${quarterName(quarters[q.indexOf(high)])}, with <b>${fmt(high)} claims</b>.</li><li>Small counts swing a lot from quarter to quarter, so one jump does not make a trend.</li><li>Confirmed ransomware attacks are not shown because Comparitech does not give a figure for financial institutions.</li>`;
  }
+ if(M.paused(data.claims))$('notes').innerHTML+=`<li class="warn">Gang claims: ${M.paused(data.claims)}</li>`;
 }
 
 // ---- Page ----
@@ -147,7 +148,7 @@ function renderFixed(){
  const name=s=>{s=s.replace(/\s+\(.*/,'');return s===s.toUpperCase()?s.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()):s};
  const day=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
  if(data.sec)$('filingList').innerHTML=data.sec.rows.filter(r=>r.form==='8-K'&&r.sector==='Financial services'&&r.date>=String(year-1)&&/^https:\/\/www\.sec\.gov\//.test(r.url)).sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<li><a href="${esc(r.url)}">${esc(name(r.company))}</a><span>${day(r.date)}</span></li>`).join('');
- $('sources').innerHTML='<thead><tr><th>Measure</th><th>Data through</th><th>Status</th></tr></thead><tbody>'+Object.keys(SOURCES).map(k=>{const d=data[k],status=d?M.updateLabel(SOURCES[k].updated(d),d.warning||''):'Unavailable';return `<tr><td>${TEXT[k][0]}</td><td>${d?esc(SOURCES[k].through(d)):'—'}</td><td${/WARNING|Unavailable/.test(status)?' class="warn"':''}>${esc(status)}</td></tr>`}).join('')+(creditUnions?`<tr><td>Credit union cyber incidents</td><td>${esc(creditUnions.years.at(-1).end)}</td><td>Last updated: ${esc(creditUnions.updatedAt)} · yearly report</td></tr>`:'')+(fincen?`<tr><td>Bank and credit union suspicious activity reports</td><td>${fincen.years.at(-1).year}-12-31</td><td class="warn">Checked ${esc(fincen.checked)} · old data</td></tr>`:'')+'</tbody>';
+ $('sources').innerHTML='<thead><tr><th>Measure</th><th>Data through</th><th>Status</th></tr></thead><tbody>'+Object.keys(SOURCES).map(k=>{const d=data[k],status=d?M.paused(d)||M.updateLabel(SOURCES[k].updated(d),d.warning||''):'Unavailable';return `<tr><td>${TEXT[k][0]}</td><td>${d?esc(SOURCES[k].through(d)):'—'}</td><td${/WARNING|Unavailable|Not updating/.test(status)?' class="warn"':''}>${esc(status)}</td></tr>`}).join('')+(creditUnions?`<tr><td>Credit union cyber incidents</td><td>${esc(creditUnions.years.at(-1).end)}</td><td>Last updated: ${esc(creditUnions.updatedAt)} · yearly report</td></tr>`:'')+(fincen?`<tr><td>Bank and credit union suspicious activity reports</td><td>${fincen.years.at(-1).year}-12-31</td><td class="warn">Checked ${esc(fincen.checked)} · old data</td></tr>`:'')+'</tbody>';
 }
 // Credit unions: yearly totals typed in by hand from NCUA's reports. Kept apart from every other count.
 const validCreditUnions=d=>Array.isArray(d.years)&&d.years.length>1&&d.years.every(y=>Number.isSafeInteger(y.incidents)&&isDay(y.start)&&isDay(y.end)&&/^https:\/\/ncua\.gov\//.test(y.url));

@@ -12,7 +12,12 @@ const preliminaryCutoff=latest=>priorMonth(preliminaryStart(latest));
 const change=(a,b)=>a?((b-a)/a*100>=0?'+':'')+((b-a)/a*100).toFixed(1)+'%':'—';
 const summaryChange=(a,b)=>a===null||b===null?'—':Math.min(a,b)<30?'too few to compare':change(a,b);
 const updateLabel=(date,warning='')=>{const raw=String(date||'');const d=raw.includes('T')&&Number.isFinite(Date.parse(raw))?new Intl.DateTimeFormat('en-CA',{timeZone:'America/Indianapolis',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(raw)):raw.slice(0,10);const valid=/^\d{4}-\d{2}-\d{2}$/.test(d);const stale=valid&&Date.parse(today())-Date.parse(d)>45*86400000;return 'Last updated: '+(valid?d:'unknown')+(stale?' · WARNING: data is more than 45 days old.':!valid?' · WARNING: update date not verified.':'')+(warning?' · WARNING: '+warning:'')};
-function updated(date,warning=''){const el=document.getElementById('sourceUpdated');if(el)el.textContent=updateLabel(date,warning)}
+function updated(date,warning=''){const el=document.getElementById('sourceUpdated');if(el){el.classList.remove('warn');el.textContent=updateLabel(date,warning)}}
+// The last full day in a file: the day before it was made, or the end of its coverage if that is earlier.
+const lastDay=d=>[add(String(d.generated||d.fetchedAt).slice(0,10),-1),d.through||add(String(d.requestEnd||d.fetchedAt).slice(0,10),-1)].sort()[0];
+// The daily job marks a file "paused" while the source's key is missing. The mark goes away with the first real update.
+const paused=d=>d?.paused?'Not updating yet. This data stops at '+new Date(lastDay(d)+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'long',day:'numeric',year:'numeric'})+'.':'';
+function updatedFrom(d,date){const words=paused(d);if(!words)return updated(date,d.warning);const el=document.getElementById('sourceUpdated');if(el){el.classList.add('warn');el.textContent=words+(d.warning?' '+d.warning:'')}}
 const fmt=n=>n.toLocaleString('en-US');
 // One chart style for every page. series: [{name,color,values}]; a null value leaves a gap.
 // status(i) returns '' for a finished period, or words such as 'incomplete'.
@@ -64,5 +69,5 @@ function draw(target,rows,mode,partial,statusFor=k=>partial(k)?'incomplete':''){
 }
 // On a phone the page links scroll sideways; start with the current page in view.
 const here=document.querySelector('.cyber-nav a[aria-current]');if(here)here.parentElement.scrollLeft=here.offsetLeft-here.parentElement.offsetLeft-40;
-return {iso,today,add,monthEnd,priorMonth,completeMonth,cap,bounds,incomplete,preliminaryStart,preliminaryCutoff,change,summaryChange,updateLabel,updated,fmt,draw,plot};
+return {lastDay,paused,updatedFrom,iso,today,add,monthEnd,priorMonth,completeMonth,cap,bounds,incomplete,preliminaryStart,preliminaryCutoff,change,summaryChange,updateLabel,updated,fmt,draw,plot};
 })();

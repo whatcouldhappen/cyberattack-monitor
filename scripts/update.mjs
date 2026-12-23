@@ -1,12 +1,15 @@
 // Refreshes the public data files in site/. Run by GitHub Actions; needs Node 20 or later.
 // If a source fails, the last good file is kept and the page shows a warning.
-import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,readdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../site/',import.meta.url));
 const FIRST_YEAR=2022,sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const load=async f=>{try{return JSON.parse(await readFile(root+f,'utf8'))}catch{return null}};
 const save=(f,d)=>writeFile(root+f,JSON.stringify(d));
 let failures=0;
+// Marks a file whose key has not been added, so the pages say the data is not updating. The first real update replaces the file and clears the mark.
+const pause=async f=>{const d=await load(f);if(d&&!d.paused)await save(f,{...d,paused:true})};
+const radarFiles=async()=>(await readdir(root+'api/radar')).filter(f=>/^(us|world)-\d+-\d+-1[wd]-(share|total)\.json$/.test(f)).sort();
 
 const sourceURL='https://ransomware.comparitech.com/data/countries/US.json';
 async function getRansomware(){
@@ -126,14 +129,16 @@ await refresh('SEC EDGAR','api/sec-incidents.json',getSec);
 for(const [name,slug] of Object.entries(OWID))await refresh('Our World in Data '+name,'api/owid/'+name+'.json',()=>getOwid(slug),(d,o)=>{if(o&&d.monthly.length<o.monthly.length)throw Error('fewer months than before; not saved')});
 
 const token=process.env.CLOUDFLARE_RADAR_TOKEN;
-if(!token)console.log('SKIPPED Cloudflare Radar: add the CLOUDFLARE_RADAR_TOKEN secret');
+if(!token){console.log('SKIPPED Cloudflare Radar: add the CLOUDFLARE_RADAR_TOKEN secret');for(const f of await radarFiles())await pause('api/radar/'+f)}
 else for(const [scope,layer] of [['us',3],['world',3],['world',7]])for(const [days,interval] of [[30,'1w'],[30,'1d'],[90,'1w'],[90,'1d'],[364,'1w']])for(const mode of ['share','total']){
  const id=[scope,layer,days,interval,mode].join('-');
  await refresh('Radar '+id,'api/radar/'+id+'.json',()=>radar(token,scope,layer,days,interval,mode));await sleep(300);
 }
+// The views the page may offer: one for each industry-share file.
+await save('api/radar/views.json',(await radarFiles()).filter(f=>f.endsWith('-share.json')).map(f=>f.slice(0,-11)));
 
 const key=process.env.RANSOMWARE_LIVE_API_KEY,old=await load('claims-summary.json');
-if(!key)console.log('SKIPPED Ransomware.live: add the RANSOMWARE_LIVE_API_KEY secret');
-else if(old&&!old.warning&&Date.now()-Date.parse(old.generated)<6.5*86400000)console.log('SKIPPED Ransomware.live: refreshed within the last week');
+if(!key){console.log('SKIPPED Ransomware.live: add the RANSOMWARE_LIVE_API_KEY secret');await pause('claims-summary.json')}
+else if(old&&!old.warning&&!old.paused&&Date.now()-Date.parse(old.generated)<6.5*86400000)console.log('SKIPPED Ransomware.live: refreshed within the last week');
 else await refresh('Ransomware.live','claims-summary.json',()=>claims(key),(d,o)=>{const n=x=>x.monthly.reduce((a,r)=>a+r.claims,0);if(!n(d)||o&&n(d)<n(o)*.9)throw Error('far fewer claims than before; not saved')});
 console.log(failures?failures+' source(s) kept their previous data.':'Finished.');

@@ -80,3 +80,4 @@ details{border-top:1px solid var(--line);margin-top:18px}summary{cursor:pointer;
 /* Ten page links: two rows of five on a wide screen, one sliding row on a small one */
 @media(min-width:901px){.cyber-nav div{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;overflow:visible;padding-right:var(--gap)}.cyber-nav a{justify-self:start}}
 @media(max-width:900px){.cyber-nav div{gap:0 20px}.cyber-nav a{font-size:15px}}
+.warn,main>.radar-state.warn{color:#8a2c12;font-weight:600}

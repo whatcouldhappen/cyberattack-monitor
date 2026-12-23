@@ -17,7 +17,7 @@ The **Update and publish** job (Actions tab) runs every morning.
 
 The home page (`index.html`, `home.js`, `home.css`) reads these same files and writes its own headline and comparisons. Every row covers the same months, ending with the latest month that all its sources have finished. So it moves forward only after the by-hand files are updated too. The University of Maryland page is `documented.html`.
 
-If a source fails, the last good data stays up and the page shows a warning.
+If a source fails, the last good data stays up and the page shows a warning. If a source's secret is missing, its pages say "Not updating yet" with the date the data stops. That note goes away by itself after the first update that works.
 
 Add secrets under **Settings > Secrets and variables > Actions**. Never put a key in a file.
 
