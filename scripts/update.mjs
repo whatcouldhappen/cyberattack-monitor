@@ -128,7 +128,14 @@ await refresh('Comparitech','api/ransomware.json',getRansomware);
 await refresh('SEC EDGAR','api/sec-incidents.json',getSec);
 for(const [name,slug] of Object.entries(OWID))await refresh('Our World in Data '+name,'api/owid/'+name+'.json',()=>getOwid(slug),(d,o)=>{if(o&&d.monthly.length<o.monthly.length)throw Error('fewer months than before; not saved')});
 
-const token=process.env.CLOUDFLARE_RADAR_TOKEN;
+// Cloudflare shows the key next to a test command that contains it. If the whole command was saved, use only the key inside it.
+function onlyKey(saved=''){
+ const found=saved.match(/Bearer\s+([\w-]{20,})/)?.[1];
+ if(found)console.log('::add-mask::'+found); // keeps the key hidden in the job's log
+ return found||saved.trim();
+}
+const token=onlyKey(process.env.CLOUDFLARE_RADAR_TOKEN);
+if(/\s/.test(token))console.log('::warning::CLOUDFLARE_RADAR_TOKEN holds more than a key. Save it again with only the key.');
 if(!token){console.log('SKIPPED Cloudflare Radar: add the CLOUDFLARE_RADAR_TOKEN secret');for(const f of await radarFiles())await pause('api/radar/'+f)}
 else for(const [scope,layer] of [['us',3],['world',3],['world',7]])for(const [days,interval] of [[30,'1w'],[30,'1d'],[90,'1w'],[90,'1d'],[364,'1w']])for(const mode of ['share','total']){
  const id=[scope,layer,days,interval,mode].join('-');
