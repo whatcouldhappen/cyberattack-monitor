@@ -136,7 +136,7 @@ function render(){
  $('rowsText').textContent=(lastMonth===12?'Each row compares full years.':lastMonth===1?'Each row compares January only.':`Each row compares the same ${NUMBERS[lastMonth]} months, January to ${MONTHS[lastMonth-1]}.`)+(fin?' Sources define the group differently, but it generally covers banks, lenders, insurers and investment firms.':'');
  $('barsText').textContent=`Each small bar is three months, through ${quarterName(quarters.at(-1)).split(' to ')[1]}. Dark blue bars are ${year}.`;
  $('rows').innerHTML=heading()+ROWS[view].map(k=>row(k,c[k],!fin&&k==='claims')).join('');
- $('filings').hidden=!fin||!data.sec;$('credit-unions').hidden=$('creditUnionLink').hidden=!fin||!creditUnions;$('fincen').hidden=!fin||!fincen;
+ $('filings').hidden=!fin||!data.sec;$('rowsNote').hidden=fin;$('separateNote').hidden=!fin;$('credit-unions').hidden=$('creditUnionLink').hidden=!fin||!creditUnions;$('fincen').hidden=!fin||!fincen;
  document.querySelectorAll('.sw a').forEach(a=>a.hash==='#'+view?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
  const keys=ROWS[view].filter(k=>c[k]);
  $('quarters').innerHTML='<thead><tr><th>Quarter</th>'+keys.map(k=>`<th>${TEXT[k][0].replace(' (unproven)','')}</th>`).join('')+'</tr></thead><tbody>'+quarters.map((q,i)=>`<tr><td>${q}</td>${keys.map(k=>`<td>${fmt(c[k].quarters[i])}</td>`).join('')}</tr>`).reverse().join('')+'</tbody>';

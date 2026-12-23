@@ -20,7 +20,7 @@
  <p class="m" id="rowsText" role="status">Loading the latest counts…</p>
  <p class="m l" id="barsText"></p>
  <div id="rows" style="margin-top:18px"></div>
- <p class="m" style="border-top:1px solid var(--line);padding-top:14px;max-width:none">Please don’t add the rows together. One attack can appear in more than one row, and many attacks are never made public.<span id="creditUnionLink" hidden> <a href="#credit-unions">Credit union reports</a> and <a href="#fincen">bank and credit union reports to the Treasury</a> are counted separately, below.</span></p>
+ <p class="m" id="rowsNote" style="border-top:1px solid var(--line);padding-top:14px;max-width:none">Please don’t add the rows together. One attack can appear in more than one row, and many attacks are never made public.</p>
 </div></section>
 <section class="soft" id="ransomware"><div class="in">
  <h2 id="chartTitle"></h2>
@@ -32,6 +32,9 @@
  <h2>Financial companies that told investors about a serious cyberattack</h2>
  <p class="m">This is a small slice of all attacks. Only public companies file these SEC notices (Form 8-K, Item 1.05), and only when they decide an attack is serious enough to matter to investors. These are the original filings since <span id="filingsFrom"></span>. Attacks disclosed under other parts of the form are not included. The SEC data’s financial group includes banks, lenders and cryptocurrency companies.</p>
  <ul class="f" id="filingList"></ul>
+</div></section>
+<section id="separateNote" hidden><div class="in">
+ <p class="m">Please don’t add the counts on this page together. One attack can appear in more than one count, and many attacks are never made public.<span id="creditUnionLink"> <a href="#credit-unions">Credit union reports</a> and <a href="#fincen">bank and credit union reports to the Treasury</a> are counted separately, below.</span></p>
 </div></section>
 <section class="soft" id="credit-unions" hidden><div class="in">
  <h2>Credit unions only: incidents reported to their regulator</h2>
