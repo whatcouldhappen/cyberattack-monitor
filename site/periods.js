@@ -14,9 +14,55 @@ const summaryChange=(a,b)=>a===null||b===null?'—':Math.min(a,b)<30?'too few to
 const updateLabel=(date,warning='')=>{const raw=String(date||'');const d=raw.includes('T')&&Number.isFinite(Date.parse(raw))?new Intl.DateTimeFormat('en-CA',{timeZone:'America/Indianapolis',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(raw)):raw.slice(0,10);const valid=/^\d{4}-\d{2}-\d{2}$/.test(d);const stale=valid&&Date.parse(today())-Date.parse(d)>45*86400000;return 'Last updated: '+(valid?d:'unknown')+(stale?' · WARNING: data is more than 45 days old.':!valid?' · WARNING: update date not verified.':'')+(warning?' · WARNING: '+warning:'')};
 function updated(date,warning=''){const el=document.getElementById('sourceUpdated');if(el)el.textContent=updateLabel(date,warning)}
 const fmt=n=>n.toLocaleString('en-US');
-function draw(target,rows,mode,partial,statusFor=k=>partial(k)?'incomplete':''){const suffix=k=>statusFor(k)?' ('+statusFor(k)+')':'';target.replaceChildren();if(!rows.length){target.textContent='No observations.';return}const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 960 300');svg.setAttribute('role','img');svg.setAttribute('aria-label','Line chart of period counts');function el(tag,attr,txt,parent=svg){let n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attr))n.setAttribute(k,v);if(txt!==undefined)n.textContent=txt;parent.append(n);return n}if(mode==='bar'){let max=Math.max(1,...rows.map(r=>r[1]));for(const [k,v] of rows){let row=document.createElement('div');row.className='source-bar';let label=document.createElement('span');label.textContent=k+suffix(k);let track=document.createElement('div');track.className='source-bar-track';let fill=document.createElement('div');fill.className='source-bar-fill';fill.style.width=100*v/max+'%';if(partial(k))fill.style.opacity='.45';track.append(fill);let count=document.createElement('b');count.textContent=fmt(v);row.append(label,track,count);target.append(row)}return}
-let step=Math.max(1,Math.ceil(Math.max(...rows.map(r=>r[1]))/4)),x=i=>60+875*(rows.length===1?.5:i/(rows.length-1)),y=v=>250-220*v/(step*4);
-for(let i=0;i<=4;i++){el('line',{x1:60,x2:935,y1:y(i*step),y2:y(i*step),stroke:'#dce5ee'});el('text',{x:50,y:y(i*step)+4,'text-anchor':'end',fill:'#53677c','font-size':12},fmt(i*step))}
-rows.forEach(([k,v],i)=>{let p=partial(k);if(i)el('line',{x1:x(i-1),x2:x(i),y1:y(rows[i-1][1]),y2:y(v),stroke:'#2563a3','stroke-width':2.5,...(p||partial(rows[i-1][0])?{'stroke-dasharray':'5 4'}:{})});let c=el('circle',{cx:x(i),cy:y(v),r:p?5:3,fill:p?'white':'#2563a3',stroke:'#2563a3','stroke-width':2});el('title',{},k+suffix(k)+': '+fmt(v),c);const every=Math.max(1,Math.ceil(rows.length/8));if(i===rows.length-1||i%every===0&&rows.length-1-i>=every/2)el('text',{x:x(i),y:272,'text-anchor':'middle',fill:'#53677c','font-size':11},k+(p?'*':''))});target.append(svg);if(rows.some(r=>partial(r[0]))){let p=document.createElement('p');p.textContent='* '+(rows.some(r=>statusFor(r[0]).includes('preliminary'))?'Preliminary or incomplete period':'Incomplete period')+' (open circle / dashed line).';target.append(p)}}
-return {iso,today,add,monthEnd,priorMonth,completeMonth,cap,bounds,incomplete,preliminaryStart,preliminaryCutoff,change,summaryChange,updateLabel,updated,fmt,draw};
+// One chart style for every page. series: [{name,color,values}]; a null value leaves a gap.
+// status(i) returns '' for a finished period, or words such as 'incomplete'.
+const NS='http://www.w3.org/2000/svg',plots=new Map();let tip;
+const watcher=new ResizeObserver(list=>list.forEach(e=>{const p=plots.get(e.target);if(p&&e.target.clientWidth&&e.target.clientWidth!==p.width)paint(e.target)}));
+addEventListener('scroll',()=>{if(tip)tip.hidden=true},{passive:true});
+function showTip(text,x,y){if(!tip){tip=document.createElement('div');tip.id='tip';document.body.append(tip)}tip.textContent=text;tip.hidden=false;const r=tip.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-r.width-8,x+12))+'px';tip.style.top=Math.max(8,y-r.height-12)+'px'}
+function niceStep(max,whole){const raw=max/4,p=10**Math.floor(Math.log10(raw));let s=[1,2,2.5,5,10].map(n=>n*p).find(n=>n>=raw*.9999&&(!whole||Number.isInteger(n)));return s||Math.ceil(raw)}
+const axis=v=>v>=1e6?(v/1e6).toLocaleString('en-US',{maximumFractionDigits:1})+'M':v.toLocaleString('en-US',{maximumFractionDigits:2});
+function plot(target,labels,series,{status=()=>'',unit=''}={}){
+ target.replaceChildren();plots.delete(target);watcher.unobserve(target);
+ if(!labels.length||!series.some(s=>s.values.some(Number.isFinite))){target.textContent='No observations.';return}
+ plots.set(target,{labels,series,status,unit,width:0});paint(target);watcher.observe(target);
+}
+function paint(target){
+ const p=plots.get(target),W=target.clientWidth;if(!p||!W)return;p.width=W;
+ const {labels,series,status,unit}=p,n=labels.length,all=series.flatMap(s=>s.values).filter(Number.isFinite),whole=all.every(Number.isInteger);
+ const step=niceStep(Math.max(whole?4:.01,...all),whole),count=Math.max(1,Math.ceil(Math.max(...all)/step-1e-9)),top=step*Math.max(count,2);
+ const ticks=[];for(let i=0;i<=Math.max(count,2);i++)ticks.push(i*step);
+ const H=300,L=16+8*Math.max(...ticks.map(t=>axis(t).length)),R=18,T=14,B=36,x=i=>L+(W-L-R)*(n===1?.5:i/(n-1)),y=v=>T+(H-T-B)*(1-v/top);
+ const svg=document.createElementNS(NS,'svg');svg.setAttribute('height',H);svg.setAttribute('width',W);svg.setAttribute('role','img');svg.setAttribute('tabindex','0');
+ svg.setAttribute('aria-label','Line chart of '+series.map(s=>s.name).join(', ')+', '+labels[0]+' to '+labels[n-1]+'. All values are in the table on this page.');
+ const el=(tag,attrs,text)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;svg.append(e);return e};
+ for(const t of ticks){el('line',{x1:L,x2:W-R,y1:y(t),y2:y(t),stroke:'var(--line)'});el('text',{x:L-8,y:y(t)+4,'text-anchor':'end'},axis(t))}
+ const size=8*Math.max(...labels.map(l=>l.length))+26,every=Math.max(1,Math.ceil(n/Math.max(1,Math.floor((W-L-R)/size))));
+ labels.forEach((l,i)=>{if((n-1-i)%every)return;const half=4*l.length+4;el('text',{x:Math.max(half,Math.min(W-half,x(i))),y:H-10,'text-anchor':'middle'},l+(status(i)?'*':''))});
+ const guide=el('line',{y1:T,y2:H-B,stroke:'var(--mut)',visibility:'hidden'}),dots=n<=70;
+ for(const s of series){
+  s.values.forEach((v,i)=>{const u=s.values[i-1];if(i&&Number.isFinite(v)&&Number.isFinite(u))el('line',{x1:x(i-1),x2:x(i),y1:y(u),y2:y(v),stroke:s.color,'stroke-width':2.5,'stroke-linecap':'round',...(status(i)||status(i-1)?{'stroke-dasharray':'5 5'}:{})})});
+  s.values.forEach((v,i)=>{if(Number.isFinite(v)&&(dots||status(i)||i===n-1))el('circle',{cx:x(i),cy:y(v),r:status(i)?5:3.5,fill:status(i)?'var(--here)':s.color,stroke:s.color,'stroke-width':status(i)?2:0})});
+ }
+ let at=n-1;
+ const show=(i,px,py)=>{at=i;guide.setAttribute('x1',x(i));guide.setAttribute('x2',x(i));guide.setAttribute('visibility','visible');showTip(labels[i]+(status(i)?' ('+status(i)+')':'')+'\n'+series.map(s=>(series.length>1?s.name+': ':'')+(Number.isFinite(s.values[i])?s.values[i].toLocaleString('en-US',{maximumFractionDigits:2})+unit:'no data')).join('\n'),px,py)};
+ const hide=()=>{guide.setAttribute('visibility','hidden');if(tip)tip.hidden=true};
+ const byKey=()=>{const r=svg.getBoundingClientRect();show(at,r.left+x(at),r.top+60)};
+ svg.addEventListener('pointermove',e=>show(n===1?0:Math.max(0,Math.min(n-1,Math.round((e.clientX-svg.getBoundingClientRect().left-L)/(W-L-R)*(n-1)))),e.clientX,e.clientY));
+ svg.addEventListener('pointerleave',hide);svg.addEventListener('blur',hide);
+ svg.addEventListener('focus',()=>{if(svg.matches(':focus-visible'))byKey()});
+ svg.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();at=Math.max(0,Math.min(n-1,at+d));byKey()}});
+ target.replaceChildren(svg);
+ const words=labels.map((_,i)=>status(i)).filter(Boolean);
+ if(words.length){const note=document.createElement('p');note.textContent='* '+(words.some(w=>w.includes('preliminary'))?'Preliminary or incomplete period':'Incomplete period')+' (open circle and dashed line).';target.append(note)}
+}
+function draw(target,rows,mode,partial,statusFor=k=>partial(k)?'incomplete':''){
+ if(mode!=='bar'||!rows.length)return plot(target,rows.map(r=>r[0]),[{name:'Count',color:'var(--s1)',values:rows.map(r=>r[1])}],{status:i=>statusFor(rows[i][0])});
+ plots.delete(target);watcher.unobserve(target);
+ const max=Math.max(1,...rows.map(r=>r[1])),make=(tag,name,text='')=>{const e=document.createElement(tag);e.className=name;e.textContent=text;return e};
+ target.replaceChildren(...rows.map(([k,v])=>{const row=make('div','source-bar'),track=make('div','source-bar-track'),fill=make('div','source-bar-fill'),words=statusFor(k);fill.style.width=100*v/max+'%';if(words)fill.style.opacity='.45';track.append(fill);row.append(make('span','',k+(words?' ('+words+')':'')),track,make('b','',fmt(v)));return row}));
+}
+// On a phone the page links scroll sideways; start with the current page in view.
+const here=document.querySelector('.cyber-nav a[aria-current]');if(here)here.parentElement.scrollLeft=here.offsetLeft-here.parentElement.offsetLeft-40;
+return {iso,today,add,monthEnd,priorMonth,completeMonth,cap,bounds,incomplete,preliminaryStart,preliminaryCutoff,change,summaryChange,updateLabel,updated,fmt,draw,plot};
 })();
