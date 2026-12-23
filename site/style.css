@@ -1,5 +1,5 @@
 /* Styles for the data pages. The front page uses home.css; both share the same colors, type and bands. */
-:root{color-scheme:light;--bg:#fff;--here:#fff;--ink:#14243b;--mut:#4c6076;--line:#d3dde7;--navy:#13243b;--soft:#eaf1f8;--link:#1d5a99;--s1:#257de0;--s2:#f47230;--gap:max(16px,3vw,calc((100vw - 1180px)/2 + 36px))}
+:root{color-scheme:light;--bg:#fff;--here:#fff;--ink:#14243b;--mut:#4c6076;--line:#d3dde7;--navy:#13243b;--soft:#eaf1f8;--link:#1d5a99;--s1:#257de0;--s2:#f47230;--gap:max(clamp(16px,3vw,36px),calc((100vw - 1180px)/2 + 36px))}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
@@ -15,7 +15,7 @@ header{background:var(--navy);color:#fff;padding-block:16px 28px}
 h1{font-size:clamp(28px,4.2vw,44px);line-height:1.1;letter-spacing:-.02em;margin:22px 0 10px;text-wrap:balance}
 header p{color:#c2d3e4;margin:0;font-size:17px;max-width:none;text-wrap:balance}
 .cyber-nav{background:var(--soft);border-bottom:1px solid var(--line)}
-.cyber-nav div{display:flex;flex-wrap:wrap;gap:0 16px;padding-block:4px}
+.cyber-nav div{display:flex;flex-wrap:wrap;gap:0 13px;padding-block:4px}
 .cyber-nav a{flex:none;padding:10px 0 8px;font-size:14px;font-weight:600;text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
 .cyber-nav a:hover{border-color:var(--line)}.cyber-nav a[aria-current=page]{color:var(--ink);border-color:var(--s1)}
 

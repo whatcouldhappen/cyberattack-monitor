@@ -163,7 +163,6 @@ async function start(){
  renderFixed();render();
  addEventListener('hashchange',render);
  new ResizeObserver(()=>drawChart()).observe($('chart'));
- if(location.hash==='#pages')$('pages').scrollIntoView();
 }
 
 // ---- Pointing at a bar or the chart shows its value ----

@@ -13,7 +13,7 @@ The **Update and publish** job (Actions tab) runs every morning.
 | Ransomware.live | Weekly | `RANSOMWARE_LIVE_API_KEY` |
 | University of Maryland, HHS, CSIS | By hand | No |
 
-The front page (`index.html`, `home.js`, `home.css`) reads these same files and writes its own headline and comparisons. Every row covers the same months, ending with the latest month that all its sources have finished. So it moves forward only after the by-hand files are updated too. The University of Maryland page is `documented.html`.
+The home page (`index.html`, `home.js`, `home.css`) reads these same files and writes its own headline and comparisons. Every row covers the same months, ending with the latest month that all its sources have finished. So it moves forward only after the by-hand files are updated too. The University of Maryland page is `documented.html`.
 
 If a source fails, the last good data stays up and the page shows a warning.
 
