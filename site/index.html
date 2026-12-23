@@ -20,7 +20,7 @@
  <p class="m" id="rowsText" role="status">Loading the latest counts…</p>
  <p class="m l" id="barsText"></p>
  <div id="rows" style="margin-top:18px"></div>
- <p class="m" style="border-top:1px solid var(--line);padding-top:14px;max-width:none">Please don’t add the rows together. One attack can appear in more than one row, and many attacks are never made public.<span id="creditUnionLink" hidden> <a href="#credit-unions">Credit union reports are counted separately, below.</a></span></p>
+ <p class="m" style="border-top:1px solid var(--line);padding-top:14px;max-width:none">Please don’t add the rows together. One attack can appear in more than one row, and many attacks are never made public.<span id="creditUnionLink" hidden> <a href="#credit-unions">Credit union reports</a> and <a href="#fincen">bank and credit union reports to the Treasury</a> are counted separately, below.</span></p>
 </div></section>
 <section class="soft" id="ransomware"><div class="in">
  <h2 id="chartTitle"></h2>
@@ -38,6 +38,14 @@
  <p class="m">Federally insured credit unions must tell the National Credit Union Administration (NCUA) about a serious cyber incident within 72 hours. NCUA publishes only a yearly total, not the individual reports.</p>
  <div id="creditUnionRow" style="margin-top:18px"></div>
  <p class="m" style="border-top:1px solid var(--line);padding-top:14px;max-width:none">These totals are not included in any other number on this page. NCUA counts from May to April, so they don’t line up with the January start used above. They include incidents at outside companies that credit unions rely on, so one incident may be reported by many credit unions.</p>
+</div></section>
+<section id="fincen" hidden><div class="in">
+ <h2>Suspicious activity reports from banks and credit unions</h2>
+ <p class="warn" id="fincenWarning"></p>
+ <p class="m">Banks and credit unions must report suspicious activity to the Treasury Department’s Financial Crimes Enforcement Network (FinCEN). These are the reports each year that marked a cyberattack on the institution or its customers.<span id="fincenOther"></span></p>
+ <div class="two"><div><div class="key"><span style="--k:var(--s1)">Attacks on the institution</span><span style="--k:var(--s2)">Attacks on its customers</span></div><div class="plot" id="fincenChart"></div></div>
+ <div><table id="fincenTable"></table></div></div>
+ <p class="m" style="border-top:1px solid var(--line);padding-top:14px;margin-top:18px;max-width:none">These are reports, not confirmed attacks, and they can include attempts that failed. One report can appear in both lines. FinCEN combines banks and credit unions here, so these reports overlap with the credit union section above and are not included in any other number on this page. <a id="fincenLink">FinCEN yearly files</a></p>
 </div></section>
 <section><div class="in">
  <h2>Warning signs</h2>

@@ -35,7 +35,7 @@ const TEXT={
 };
 const ROWS={all:['umd','reported','claims','hhs','sec'],financial:['umd','claims','sec'],warnings:['exploited','published','npm']};
 
-let creditUnions=null,data={},year,lastMonth,quarters=[],counts={},view='all';
+let creditUnions=null,fincen=null,data={},year,lastMonth,quarters=[],counts={},view='all';
 
 // ---- Counting ----
 const quarterOf=p=>p.slice(0,4)+' Q'+Math.ceil(+p.slice(5,7)/3);
@@ -128,14 +128,14 @@ function headline(){
  return `Documented cyberattacks ${direction(c.umd)} in ${year}${join} healthcare hacking breaches ${direction(c.hhs)}`;
 }
 function render(){
- if(location.hash==='#financial'||location.hash==='#credit-unions')view='financial';else if(location.hash==='#all'||!location.hash)view='all';
+ if(['#financial','#credit-unions','#fincen'].includes(location.hash))view='financial';else if(location.hash==='#all'||!location.hash)view='all';
  const c=counts[view],fin=view==='financial';
  $('title').textContent=headline();
  $('rowsTitle').textContent=fin?'Attacks on US financial institutions':'US cyberattacks compared with a year earlier';
  $('rowsText').textContent=(lastMonth===12?'Each row compares full years.':lastMonth===1?'Each row compares January only.':`Each row compares the same ${NUMBERS[lastMonth]} months, January to ${MONTHS[lastMonth-1]}.`)+(fin?' Sources define the group differently, but it generally covers banks, lenders, insurers and investment firms.':'');
  $('barsText').textContent=`Each small bar is three months, through ${quarterName(quarters.at(-1)).split(' to ')[1]}. Dark blue bars are ${year}.`;
  $('rows').innerHTML=heading()+ROWS[view].map(k=>row(k,c[k],!fin&&k==='claims')).join('');
- $('filings').hidden=!fin||!data.sec;$('credit-unions').hidden=$('creditUnionLink').hidden=!fin||!creditUnions;
+ $('filings').hidden=!fin||!data.sec;$('credit-unions').hidden=$('creditUnionLink').hidden=!fin||!creditUnions;$('fincen').hidden=!fin||!fincen;
  document.querySelectorAll('.sw a').forEach(a=>a.hash==='#'+view?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
  const keys=ROWS[view].filter(k=>c[k]);
  $('quarters').innerHTML='<thead><tr><th>Quarter</th>'+keys.map(k=>`<th>${TEXT[k][0].replace(' (unproven)','')}</th>`).join('')+'</tr></thead><tbody>'+quarters.map((q,i)=>`<tr><td>${q}</td>${keys.map(k=>`<td>${fmt(c[k].quarters[i])}</td>`).join('')}</tr>`).reverse().join('')+'</tbody>';
@@ -147,7 +147,7 @@ function renderFixed(){
  const name=s=>{s=s.replace(/\s+\(.*/,'');return s===s.toUpperCase()?s.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()):s};
  const day=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
  if(data.sec)$('filingList').innerHTML=data.sec.rows.filter(r=>r.form==='8-K'&&r.sector==='Financial services'&&r.date>=String(year-1)&&/^https:\/\/www\.sec\.gov\//.test(r.url)).sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<li><a href="${esc(r.url)}">${esc(name(r.company))}</a><span>${day(r.date)}</span></li>`).join('');
- $('sources').innerHTML='<thead><tr><th>Measure</th><th>Data through</th><th>Status</th></tr></thead><tbody>'+Object.keys(SOURCES).map(k=>{const d=data[k],status=d?M.updateLabel(SOURCES[k].updated(d),d.warning||''):'Unavailable';return `<tr><td>${TEXT[k][0]}</td><td>${d?esc(SOURCES[k].through(d)):'—'}</td><td${/WARNING|Unavailable/.test(status)?' class="warn"':''}>${esc(status)}</td></tr>`}).join('')+(creditUnions?`<tr><td>Credit union cyber incidents</td><td>${esc(creditUnions.years.at(-1).end)}</td><td>Last updated: ${esc(creditUnions.updatedAt)} · yearly report</td></tr>`:'')+'</tbody>';
+ $('sources').innerHTML='<thead><tr><th>Measure</th><th>Data through</th><th>Status</th></tr></thead><tbody>'+Object.keys(SOURCES).map(k=>{const d=data[k],status=d?M.updateLabel(SOURCES[k].updated(d),d.warning||''):'Unavailable';return `<tr><td>${TEXT[k][0]}</td><td>${d?esc(SOURCES[k].through(d)):'—'}</td><td${/WARNING|Unavailable/.test(status)?' class="warn"':''}>${esc(status)}</td></tr>`}).join('')+(creditUnions?`<tr><td>Credit union cyber incidents</td><td>${esc(creditUnions.years.at(-1).end)}</td><td>Last updated: ${esc(creditUnions.updatedAt)} · yearly report</td></tr>`:'')+(fincen?`<tr><td>Bank and credit union suspicious activity reports</td><td>${fincen.years.at(-1).year}-12-31</td><td class="warn">Checked ${esc(fincen.checked)} · old data</td></tr>`:'')+'</tbody>';
 }
 // Credit unions: yearly totals typed in by hand from NCUA's reports. Kept apart from every other count.
 const validCreditUnions=d=>Array.isArray(d.years)&&d.years.length>1&&d.years.every(y=>Number.isSafeInteger(y.incidents)&&isDay(y.start)&&isDay(y.end)&&/^https:\/\/ncua\.gov\//.test(y.url));
@@ -157,13 +157,24 @@ function renderCreditUnions(){
  $('creditUnionRow').innerHTML=`<div class="row hd"><span>What is counted</span><span>${short(a)}</span><span>${short(b)}</span><span>Change</span><span>When the rule was new</span></div>
 <div class="row"><div><h3>Credit union cyber incidents</h3><p>Includes ransomware, email scams, ATM attacks and incidents at outside companies. NCUA ${link(a)}, ${link(b)}</p></div><div class="n"><span class="l">${short(a)}</span>${fmt(a.incidents)}</div><div class="n now"><span class="l">${short(b)}</span>${fmt(b.incidents)}</div><div class="c">${change({before:a.incidents,now:b.incidents})}</div>${first?`<p class="tr">Credit unions reported ${fmt(first.incidents)} incidents in the first eight months, September 2023 to May 1, 2024. About ${first.thirdPartyPercent}% involved an outside company. <a href="${esc(first.url)}">NCUA 2024 report</a></p>`:''}</div>`;
 }
+// FinCEN: yearly totals copied by hand from its spreadsheet. Kept apart from every other count.
+const validFincen=d=>/^https:\/\/www\.fincen\.gov\//.test(d.url)&&isDay(d.checked)&&Array.isArray(d.years)&&d.years.length>1&&d.years.every(y=>[y.year,y.institution,y.customers].every(Number.isSafeInteger));
+function renderFincen(){
+ const y=fincen.years,last=y.at(-1).year,[cy,cm]=fincen.checked.split('-');
+ $('fincenWarning').textContent=`Old data: these numbers stop at December ${last}. FinCEN does not appear to update these files often. When last checked in ${MONTHS[cm-1]} ${cy}, there was nothing newer.`;
+ $('fincenTable').innerHTML='<thead><tr><th>Year</th><th>On the institution</th><th>On customers</th></tr></thead><tbody>'+[...y].reverse().map(r=>`<tr><td>${r.year}</td><td>${fmt(r.institution)}</td><td>${fmt(r.customers)}</td></tr>`).join('')+'</tbody>';
+ if(Number.isSafeInteger(y.at(-1).other))$('fincenOther').textContent=` FinCEN’s third group, “other” cyber events, is not shown here (${fmt(y.at(-1).other)} reports in ${last}).`;
+ $('fincenLink').href=fincen.url;
+ M.plot($('fincenChart'),y.map(r=>String(r.year)),[{name:'On the institution',color:BLUE,values:y.map(r=>r.institution)},{name:'On customers',color:ORANGE,values:y.map(r=>r.customers)}]);
+}
 async function start(){
+ const fincenFile=fetch('fincen.json',{signal:AbortSignal.timeout(25000)}).then(r=>r.ok?r.json():null).then(d=>{if(d&&validFincen(d)){fincen=d;renderFincen()}}).catch(e=>console.error('fincen.json',e));
  const creditUnionFile=fetch('credit-unions.json',{signal:AbortSignal.timeout(25000)}).then(r=>r.ok?r.json():null).then(d=>{if(d&&validCreditUnions(d)){creditUnions=d;renderCreditUnions()}}).catch(e=>console.error('credit-unions.json',e));
  await Promise.all(Object.entries(SOURCES).map(async([key,s])=>{
   try{const r=await fetch(s.file,{signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(!s.valid(d))throw Error('unexpected format');data[key]=d}
   catch(e){console.error(s.file,e)}
  }));
- await creditUnionFile;
+ await creditUnionFile;await fincenFile;
  const last=Object.keys(data).map(k=>SOURCES[k].last(data[k])).sort()[0];
  if(!last){$('rowsText').textContent='The data could not be loaded. Please try again later.';$('ransomware').hidden=true;return}
  year=+last.slice(0,4);lastMonth=+last.slice(5,7);
@@ -172,7 +183,7 @@ async function start(){
  counts={all:count(ROWS.all,false),financial:count(ROWS.financial,true),warnings:count(ROWS.warnings,false)};
  renderFixed();render();
  addEventListener('hashchange',render);
- if(location.hash==='#credit-unions')$('credit-unions').scrollIntoView();
+ if(['#credit-unions','#fincen'].includes(location.hash))$(location.hash.slice(1)).scrollIntoView();
  new ResizeObserver(()=>drawChart()).observe($('chart'));
 }
 
@@ -185,7 +196,7 @@ svg.addEventListener('pointermove',e=>{if(!svg.pick)return;at=svg.pick(e.clientX
 svg.addEventListener('pointerleave',hideTip);svg.addEventListener('blur',hideTip);
 svg.addEventListener('focus',()=>{if(svg.say&&svg.matches(':focus-visible')){at=quarters.length-1;keyTip()}});
 svg.addEventListener('keydown',e=>{const step={ArrowLeft:-1,ArrowRight:1}[e.key];if(step&&svg.say){e.preventDefault();at=Math.max(0,Math.min(quarters.length-1,at+step));keyTip()}});
-document.addEventListener('pointerover',e=>{const bar=e.target.closest?.('[data-tip]');if(bar)showTip(bar.dataset.tip,e.clientX,e.clientY);else if(!svg.contains(e.target))tip.hidden=true});
+document.addEventListener('pointerover',e=>{const bar=e.target.closest?.('[data-tip]');if(bar)showTip(bar.dataset.tip,e.clientX,e.clientY);else if(!e.target.closest?.('svg'))tip.hidden=true});
 addEventListener('scroll',()=>{tip.hidden=true},{passive:true});
 start();
 })();

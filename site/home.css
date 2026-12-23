@@ -1,5 +1,5 @@
 /* Styles for the front page only. The other pages use style.css. */
-:root{color-scheme:light;--bg:#fff;--ink:#14243b;--mut:#4c6076;--line:#d3dde7;--navy:#13243b;--soft:#eaf1f8;--link:#1d5a99;--s1:#257de0;--s2:#f47230;--old:#b3c4d5}
+:root{color-scheme:light;--bg:#fff;--here:#fff;--ink:#14243b;--mut:#4c6076;--line:#d3dde7;--navy:#13243b;--soft:#eaf1f8;--link:#1d5a99;--s1:#257de0;--s2:#f47230;--old:#b3c4d5}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 .in{max-width:1180px;margin:auto;padding-inline:clamp(16px,3vw,36px)}
@@ -48,3 +48,4 @@ footer{background:var(--navy);color:#c2d3e4;font-size:14px;padding-block:20px}
 .cyber-nav a:hover{border-color:var(--line)}.cyber-nav a[aria-current=page]{color:var(--ink);border-color:var(--s1)}
 @media(max-width:760px){.cyber-nav div{flex-wrap:nowrap;overflow-x:auto;gap:0 20px}.cyber-nav a{font-size:15px}}
 #creditUnionRow .l{max-width:5.6em}
+.plot svg{height:300px}#fincen .warn{margin-bottom:8px;max-width:70ch}#fincen th{white-space:normal;vertical-align:bottom}#fincen td,#fincen th{padding-inline:6px 0}#fincen:not([hidden])+section .in{border-top:1px solid var(--line);padding-top:32px;margin-top:-32px}

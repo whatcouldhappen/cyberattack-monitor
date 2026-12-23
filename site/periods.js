@@ -19,7 +19,7 @@ const fmt=n=>n.toLocaleString('en-US');
 const NS='http://www.w3.org/2000/svg',plots=new Map();let tip;
 const watcher=new ResizeObserver(list=>list.forEach(e=>{const p=plots.get(e.target);if(p&&e.target.clientWidth&&e.target.clientWidth!==p.width)paint(e.target)}));
 addEventListener('scroll',()=>{if(tip)tip.hidden=true},{passive:true});
-function showTip(text,x,y){if(!tip){tip=document.createElement('div');tip.id='tip';document.body.append(tip)}tip.textContent=text;tip.hidden=false;const r=tip.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-r.width-8,x+12))+'px';tip.style.top=Math.max(8,y-r.height-12)+'px'}
+function showTip(text,x,y){if(!tip)tip=document.getElementById('tip');if(!tip){tip=document.createElement('div');tip.id='tip';document.body.append(tip)}tip.textContent=text;tip.hidden=false;const r=tip.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-r.width-8,x+12))+'px';tip.style.top=Math.max(8,y-r.height-12)+'px'}
 function niceStep(max,whole){const raw=max/4,p=10**Math.floor(Math.log10(raw));let s=[1,2,2.5,5,10].map(n=>n*p).find(n=>n>=raw*.9999&&(!whole||Number.isInteger(n)));return s||Math.ceil(raw)}
 const axis=v=>v>=1e6?(v/1e6).toLocaleString('en-US',{maximumFractionDigits:1})+'M':v.toLocaleString('en-US',{maximumFractionDigits:2});
 function plot(target,labels,series,{status=()=>'',unit=''}={}){

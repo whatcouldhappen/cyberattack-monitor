@@ -13,6 +13,7 @@ The **Update and publish** job (Actions tab) runs every morning.
 | Ransomware.live | Weekly | `RANSOMWARE_LIVE_API_KEY` |
 | University of Maryland, HHS, CSIS | By hand | No |
 | NCUA credit union totals (`credit-unions.json`) | By hand, once a year | No |
+| FinCEN bank and credit union reports (`fincen.json`) | By hand, when FinCEN posts a new year | No |
 
 The home page (`index.html`, `home.js`, `home.css`) reads these same files and writes its own headline and comparisons. Every row covers the same months, ending with the latest month that all its sources have finished. So it moves forward only after the by-hand files are updated too. The University of Maryland page is `documented.html`.
 

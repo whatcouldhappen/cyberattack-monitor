@@ -1,0 +1,13 @@
+{
+  "source": "Financial Crimes Enforcement Network (FinCEN), SAR Filings by Industry, Depository Institution file, Exhibit 5, Cyber Event",
+  "url": "https://www.fincen.gov/resources/reports/sar-stats/sar-filings-industry",
+  "checked": "2026-12-23",
+  "years": [
+    {"year": 2019, "institution": 2829, "customers": 9108, "other": 2112},
+    {"year": 2020, "institution": 4871, "customers": 12148, "other": 3067},
+    {"year": 2021, "institution": 5399, "customers": 17884, "other": 3743},
+    {"year": 2022, "institution": 7188, "customers": 18735, "other": 4341},
+    {"year": 2023, "institution": 7161, "customers": 21182, "other": 5878},
+    {"year": 2024, "institution": 5891, "customers": 24311, "other": 6097}
+  ]
+}
