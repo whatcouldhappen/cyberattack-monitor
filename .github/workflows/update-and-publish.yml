@@ -5,10 +5,16 @@ on:
   schedule:
     - cron: '23 10 * * *'   # every day, about 5:23 AM Eastern (6:23 in summer)
   workflow_dispatch:
+    inputs:
+      refresh:
+        description: Download fresh data first
+        type: boolean
+        default: true
 permissions:
   contents: write
   pages: write
   id-token: write
+  pull-requests: read
 concurrency:
   group: publish
   cancel-in-progress: false
@@ -21,25 +27,35 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0   # the previews need every branch
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Refresh data
-        if: github.event_name != 'push'
+        if: github.event_name == 'schedule' || inputs.refresh
         env:
           CLOUDFLARE_RADAR_TOKEN: ${{ secrets.CLOUDFLARE_RADAR_TOKEN }}
           RANSOMWARE_LIVE_API_KEY: ${{ secrets.RANSOMWARE_LIVE_API_KEY }}
         run: node scripts/update.mjs
       - name: Save refreshed data
-        if: github.event_name != 'push'
+        if: github.event_name == 'schedule' || inputs.refresh
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add site
           git diff --cached --quiet || (git commit -m "Refresh data" && git push)
+      # Puts a copy of the site with each waiting change in /preview. A failure here never blocks the live site.
+      - name: Build previews of waiting changes
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PULLS=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100") node scripts/preview.mjs
       # Gives each style and script file a new address on every publish, so browsers never mix old and new files.
       - name: Label style and script files with this version
-        run: sed -i -E "s/(href|src)=\"([a-z-]+\.(css|js))\"/\1=\"\2?v=${GITHUB_SHA::8}-${GITHUB_RUN_NUMBER}\"/g" site/*.html
+        run: sed -i -E "s/(href|src)=\"([a-z-]+\.(css|js))\"/\1=\"\2?v=${GITHUB_SHA::8}-${GITHUB_RUN_NUMBER}\"/g" $(find site -name '*.html')
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

@@ -21,5 +21,14 @@ If a source fails, the last good data stays up and the page shows a warning. If 
 
 Add secrets under **Settings > Secrets and variables > Actions**. Never put a key in a file.
 
+## Previewing a change before it is published
+Everything on the `main` branch is live. So never push a site change straight to `main`:
+
+1. Put the change on its own branch and open a pull request.
+2. A few minutes later the whole site, with that change included, is at `/preview/<pull request number>/`. The page `/preview/` lists every change that is waiting.
+3. Merge the pull request only after the owner approves it. Merging publishes it and removes the preview. Closing it without merging throws the change away.
+
+The daily data refresh does not wait for approval. Previews are not secret: anyone who has the link can open them. Pull requests from copies (forks) of this repository are never previewed.
+
 ## Never add to this repository
 Maryland event-level records or workbooks, the HHS CSV files, or the ChatGPT migration ZIP.
