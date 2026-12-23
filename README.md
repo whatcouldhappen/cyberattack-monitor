@@ -1,0 +1,20 @@
+# US Cyberattack Monitor
+
+Public dashboard. Everything in the `site` folder is published; nothing private belongs in this repository.
+
+## What updates by itself
+The **Update and publish** job (Actions tab) runs every morning.
+
+| Source | Updates | Needs a secret |
+|---|---|---|
+| Comparitech, SEC EDGAR | Daily | No |
+| Cloudflare Radar | Daily | `CLOUDFLARE_RADAR_TOKEN` |
+| Ransomware.live | Weekly | `RANSOMWARE_LIVE_API_KEY` |
+| University of Maryland, HHS, CSIS | By hand | No |
+
+If a source fails, the last good data stays up and the page shows a warning.
+
+Add secrets under **Settings > Secrets and variables > Actions**. Never put a key in a file.
+
+## Never add to this repository
+Maryland event-level records or workbooks, the HHS CSV files, or the ChatGPT migration ZIP.

@@ -1,0 +1,22 @@
+// Shared calendar coverage, chart and comparison helpers.
+window.Monitor=(()=>{
+const iso=d=>d.toISOString().slice(0,10),today=()=>iso(new Date()),add=(s,n)=>iso(new Date(Date.parse(s+'T00:00:00Z')+n*86400000));
+const monthEnd=s=>iso(new Date(Date.UTC(+s.slice(0,4),+s.slice(5,7),0)));
+const priorMonth=s=>iso(new Date(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,0)));
+const completeMonth=s=>s===monthEnd(s)?s:priorMonth(s);
+const cap=s=>s<add(today(),-1)?s:add(today(),-1);
+const bounds=(k,g)=>{let start,end;if(g==='year'){start=k+'-01-01';end=k+'-12-31'}else if(g==='quarter'){let [y,q]=k.split(' Q');start=y+'-'+String((+q-1)*3+1).padStart(2,'0')+'-01';end=monthEnd(y+'-'+String(+q*3).padStart(2,'0'))}else if(g==='month'){start=k+'-01';end=monthEnd(k)}else{start=k;end=add(k,g==='week'?6:0)}return [start,end]};
+const incomplete=(k,g,start,end)=>{const [a,b]=bounds(k,g);return a<start||b>end};
+const preliminaryStart=latest=>priorMonth(monthEnd(latest)).slice(0,7)+'-01';
+const preliminaryCutoff=latest=>priorMonth(preliminaryStart(latest));
+const change=(a,b)=>a?((b-a)/a*100>=0?'+':'')+((b-a)/a*100).toFixed(1)+'%':'—';
+const summaryChange=(a,b)=>a===null||b===null?'—':Math.min(a,b)<30?'too few to compare':change(a,b);
+const updateLabel=(date,warning='')=>{const raw=String(date||'');const d=raw.includes('T')&&Number.isFinite(Date.parse(raw))?new Intl.DateTimeFormat('en-CA',{timeZone:'America/Indianapolis',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(raw)):raw.slice(0,10);const valid=/^\d{4}-\d{2}-\d{2}$/.test(d);const stale=valid&&Date.parse(today())-Date.parse(d)>45*86400000;return 'Last updated: '+(valid?d:'unknown')+(stale?' · WARNING: data is more than 45 days old.':!valid?' · WARNING: update date not verified.':'')+(warning?' · WARNING: '+warning:'')};
+function updated(date,warning=''){const el=document.getElementById('sourceUpdated');if(el)el.textContent=updateLabel(date,warning)}
+const fmt=n=>n.toLocaleString('en-US');
+function draw(target,rows,mode,partial,statusFor=k=>partial(k)?'incomplete':''){const suffix=k=>statusFor(k)?' ('+statusFor(k)+')':'';target.replaceChildren();if(!rows.length){target.textContent='No observations.';return}const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 960 300');svg.setAttribute('role','img');svg.setAttribute('aria-label','Line chart of period counts');function el(tag,attr,txt,parent=svg){let n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attr))n.setAttribute(k,v);if(txt!==undefined)n.textContent=txt;parent.append(n);return n}if(mode==='bar'){let max=Math.max(1,...rows.map(r=>r[1]));for(const [k,v] of rows){let row=document.createElement('div');row.className='source-bar';let label=document.createElement('span');label.textContent=k+suffix(k);let track=document.createElement('div');track.className='source-bar-track';let fill=document.createElement('div');fill.className='source-bar-fill';fill.style.width=100*v/max+'%';if(partial(k))fill.style.opacity='.45';track.append(fill);let count=document.createElement('b');count.textContent=fmt(v);row.append(label,track,count);target.append(row)}return}
+let step=Math.max(1,Math.ceil(Math.max(...rows.map(r=>r[1]))/4)),x=i=>60+875*(rows.length===1?.5:i/(rows.length-1)),y=v=>250-220*v/(step*4);
+for(let i=0;i<=4;i++){el('line',{x1:60,x2:935,y1:y(i*step),y2:y(i*step),stroke:'#dce5ee'});el('text',{x:50,y:y(i*step)+4,'text-anchor':'end',fill:'#53677c','font-size':12},fmt(i*step))}
+rows.forEach(([k,v],i)=>{let p=partial(k);if(i)el('line',{x1:x(i-1),x2:x(i),y1:y(rows[i-1][1]),y2:y(v),stroke:'#2563a3','stroke-width':2.5,...(p||partial(rows[i-1][0])?{'stroke-dasharray':'5 4'}:{})});let c=el('circle',{cx:x(i),cy:y(v),r:p?5:3,fill:p?'white':'#2563a3',stroke:'#2563a3','stroke-width':2});el('title',{},k+suffix(k)+': '+fmt(v),c);if(i%Math.max(1,Math.ceil(rows.length/8))===0||i===rows.length-1)el('text',{x:x(i),y:272,'text-anchor':'middle',fill:'#53677c','font-size':11},k+(p?'*':''))});target.append(svg);if(rows.some(r=>partial(r[0]))){let p=document.createElement('p');p.textContent='* '+(rows.some(r=>statusFor(r[0]).includes('preliminary'))?'Preliminary or incomplete period':'Incomplete period')+' (open circle / dashed line).';target.append(p)}}
+return {iso,today,add,monthEnd,priorMonth,completeMonth,cap,bounds,incomplete,preliminaryStart,preliminaryCutoff,change,summaryChange,updateLabel,updated,fmt,draw};
+})();
