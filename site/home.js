@@ -178,10 +178,10 @@ function spark(values,from,to){
 }
 const lastQuarter=()=>MONTHS[+quarters.at(-1).slice(-1)*3-1].slice(0,3)+' '+quarters.at(-1).slice(0,4);
 // Same months and same counts as the comparison table.
-const counted=(c,source,note,warn='')=>c&&{source,note,warn,number:fmt(c.now),when:period(year),change:against(c,period(year-1).replace('–','\u2060–\u2060')),line:spark(c.quarters,FIRST,lastQuarter())};
+const counted=(c,source,warn='')=>c&&{source,warn,number:fmt(c.now),when:period(year),change:against(c,period(year-1).replace('–','\u2060–\u2060')),line:spark(c.quarters,FIRST,lastQuarter())};
 function csisTile(){
  if(!csis||csis.through<year+'-'+String(lastMonth).padStart(2,'0'))return null;
- return counted(tally(csis.entries.map(r=>[r.period,1])),'CSIS','Selected by a think tank');
+ return counted(tally(csis.entries.map(r=>[r.period,1])),'CSIS');
 }
 // Cloudflare gives a share, not a count. This is the view its page opens on: US network attacks, by week.
 function radarTile(){
@@ -189,28 +189,41 @@ function radarTile(){
  const done=radar.timestamps.map((t,i)=>[t,Number(radar.industries['Financial Services'][i])]).filter(([t])=>Date.parse(t)+7*864e5<=Date.parse(radar.requestEnd));
  if(done.length<2||!done.every(r=>Number.isFinite(r[1])))return null;
  const [a,b]=done.slice(-2).map(r=>r[1].toFixed(1)),day=t=>MONTHS[+t.slice(5,7)-1].slice(0,3)+' '+(+t.slice(8,10));
- return {source:'Cloudflare',note:'Share of US attack traffic aimed at financial firms, not a count',warn:M.paused(radar),number:b+'%',when:'Week of '+day(done.at(-1)[0]),change:a===b?'Same as the week before':(+b>+a?'▲ Up':'▼ Down')+' from '+a+'% the week before',line:spark(done.map(r=>r[1]),day(done[0][0]),day(done.at(-1)[0]))};
+ return {source:'Cloudflare',warn:M.paused(radar),number:b+'%',when:'Financial Services, week of '+day(done.at(-1)[0]),change:a===b?'Same as the week before':(+b>+a?'▲ Up':'▼ Down')+' from '+a+'% the week before',line:spark(done.map(r=>r[1]),day(done[0][0]),day(done.at(-1)[0]))};
 }
 function creditUnionTile(){
  if(!creditUnions)return null;
  const [a,b]=creditUnions.years.slice(-2),when=[b.start,b.end].map(d=>MONTHS[+d.slice(5,7)-1].slice(0,3)+' '+d.slice(0,4)).join(' – ');
- return {source:'NCUA',note:'Incidents reported to their regulator, published once a year',number:fmt(b.incidents),when,change:against({before:a.incidents,now:b.incidents},'the year before')};
+ return {source:'NCUA',number:fmt(b.incidents),when,change:against({before:a.incidents,now:b.incidents},'the year before')};
 }
 function fincenTile(){
  if(!fincen)return null;
  const y=fincen.years,[a,b]=y.slice(-2);
- return {source:'FinCEN',note:'Reported attacks on the institution',warn:'Old data: stops in '+b.year,number:fmt(b.institution),when:String(b.year),change:against({before:a.institution,now:b.institution},String(a.year)),line:spark(y.map(r=>r.institution),y[0].year,b.year)};
+ return {source:'FinCEN',warn:'Old data: stops in '+b.year,number:fmt(b.institution),when:String(b.year),change:against({before:a.institution,now:b.institution},String(a.year)),line:spark(y.map(r=>r.institution),y[0].year,b.year)};
 }
 function renderTiles(){
  const c=counts.all,w=counts.warnings,p=k=>M.paused(data[k]);
+ // Headlines and the line below them are the owner's wording. Do not reword them.
  const groups=[
-  ['Attacks',[['Documented attacks',counted(c.umd,'Univ. of Maryland','Found in public reports, leaving out a method added in 2025'),'documented.html'],['Attack traffic (DDoS)',radarTile(),'activity.html'],['Company notices',counted(c.sec,'SEC','Filed by public companies'),'sec.html'],['Major incidents',csisTile(),'csis.html']]],
-  ['Ransomware',[['Reported ransomware',counted(c.reported,'Comparitech','Late reports can raise recent counts'),'ransomware.html'],['Ransomware claims',counted(c.claims,'Ransomware.live','Claimed by criminals, unproven',p('claims')),'claims.html']]],
-  ['By industry',[['Healthcare breaches',counted(c.hhs,'HHS','Hacking and IT breaches only'),'healthcare.html'],['Financial institutions',counted(counts.financial.umd,'Univ. of Maryland','Documented attacks'),'#financial'],['Credit unions',creditUnionTile(),'credit-unions.html'],['Bank and credit union reports',fincenTile(),'#fincen']]],
-  ['Warning signs (worldwide, not attacks)',[['Flaws used in attacks',counted(w.exploited,'CISA, via Our World in Data','Security flaws attackers are known to use'),'flaws.html'],['New flaws published',counted(w.published,'CVE list, via Our World in Data','Most are never known to be used'),'flaws.html'],['Harmful code packages',counted(w.npm,'GitHub, via Our World in Data','Found in npm, a shared code library'),'flaws.html']]]
+  ['Attacks',[
+   ['Media Reports','Sourced from media reports from UofM','documented.html',counted(c.umd,'Univ. of Maryland')],
+   ['Network Share','Sector share of total attacks at Cloudflare','activity.html',radarTile()],
+   ['Significant Damage','Public company reports to the SEC.','sec.html',counted(c.sec,'SEC')],
+   ['Tracked by CSIS','Attacks on government, high tech, or losses > than $1 million.','csis.html',csisTile()]]],
+  ['Ransomware',[
+   ['Reported ransomware','Media reports of ransomware attacks by Comparitech','ransomware.html',counted(c.reported,'Comparitech')],
+   ['Ransomware claims','Posted announcements by the attackers on the dark web','claims.html',counted(c.claims,'Ransomware.live',p('claims'))]]],
+  ['By industry',[
+   ['Healthcare breaches','Reported healthcare & HIPAA breaches to HHS','healthcare.html',counted(c.hhs,'HHS')],
+   ['Credit Union Breaches','Official reports to NCUA','credit-unions.html',creditUnionTile()],
+   ['Financial Institutions','Suspicious Activity Reports to the Treasury Department','#fincen',fincenTile()]]],
+  ['Warning signs (worldwide, not attacks)',[
+   ['Security Flaws Exploited','Security flaws known to be used in exploits','flaws.html',counted(w.exploited,'CISA, via Our World in Data')],
+   ['New Known Flaws','Newly cataloged security flaws, used and unused','flaws.html',counted(w.published,'CVE list, via Our World in Data')],
+   ['Harmful code packages','Harmful npm packages listed on GitHub','flaws.html',counted(w.npm,'GitHub, via Our World in Data')]]]
  ];
  $('tileGroups').removeAttribute('role');
- $('tileGroups').innerHTML=groups.map(([name,tiles])=>`<h3>${name}</h3><div class="tiles" style="--n:${tiles.length}">`+tiles.map(([title,t,href])=>`<a class="tile" href="${href}"><b>${title}</b>`+(t?`<small>${esc(t.note)}</small>${t.warn?`<small class="warn">${esc(t.warn)}</small>`:''}<strong>${t.number}</strong><small>${t.when}</small><span class="chg">${t.change}</span>${t.line||'<small class="noline">Too few years for a trend line</small>'}<small class="from">${t.source}</small>`:'<small class="warn">Data unavailable right now.</small>')+'</a>').join('')+'</div>').join('');
+ $('tileGroups').innerHTML=groups.map(([name,tiles])=>`<h3>${name}</h3><div class="tiles" style="--n:${tiles.length}">`+tiles.map(([title,text,href,t])=>`<a class="tile" href="${href}"><b>${esc(title)}</b><small>${esc(text)}</small>`+(t?`${t.warn?`<small class="warn">${esc(t.warn)}</small>`:''}<strong>${t.number}</strong><small>${t.when}</small><span class="chg">${t.change}</span>${t.line||'<small class="noline">Too few years for a trend line</small>'}<small class="from">${t.source}</small>`:'<small class="warn">Data unavailable right now.</small>')+'</a>').join('')+'</div>').join('');
 }
 async function start(){
  const optional=(file,valid,keep)=>fetch(file,{signal:AbortSignal.timeout(25000)}).then(r=>r.ok?r.json():null).then(d=>{if(d&&valid(d))keep(d)}).catch(e=>console.error(file,e));
