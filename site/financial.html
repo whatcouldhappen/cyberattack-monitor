@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Financial sector attacks | US Cyberattack Monitor</title>
+<link rel="stylesheet" href="home.css">
+</head>
+<body data-view="financial">
+<header><div class="in">
+ <div class="top"><b>US Cyberattack Monitor</b></div>
+ <h1 id="title">Financial sector attacks</h1>
+</div></header>
+<nav class="cyber-nav" aria-label="Pages"><div class="tabs"><a href="index.html">Home</a><details class="here"><summary>Data</summary><div class="menu">
+  <div><b>Attacks</b><a href="documented.html">Media Reports<small>Univ. of Maryland</small></a><a href="activity.html">Network Share<small>Cloudflare</small></a><a href="sec.html">Significant Damage<small>SEC, public firms</small></a><a href="csis.html">Tracked by CSIS<small>CSIS think tank</small></a></div>
+  <div><b>Ransomware</b><a href="ransomware.html">Reported ransomware<small>Comparitech</small></a><a href="claims.html">Ransomware claims<small>Ransomware.live</small></a></div>
+  <div><b>By industry</b><a href="healthcare.html">Healthcare breaches<small>HHS (health dept.)</small></a><a href="credit-unions.html">Credit Union Breaches<small>NCUA (credit union regulator)</small></a><a href="fincen.html">Financial Institutions<small>FinCEN (Treasury)</small></a></div>
+  <div><b>Warning signs</b><a href="flaws.html#exploited">Security Flaws Exploited<small>CISA</small></a><a href="flaws.html#published">New Known Flaws<small>CVE list</small></a><a href="flaws.html#npm">Harmful code packages<small>GitHub</small></a></div>
+  <div><b>Several sources</b><a href="compare.html">Compare sources<small>This year and last year</small></a><a href="financial.html" aria-current="page">Financial sector attacks<small>Three sources, one page</small></a></div>
+ </div></details><a href="sources.html">Sources</a><a href="about.html">About</a></div></nav>
+<main>
+<section><div class="in">
+ <h2 id="rowsTitle">US cyberattacks compared with a year earlier</h2>
+ <p class="m" id="rowsText" role="status">Loading the latest counts…</p>
+ <p class="m l" id="barsText"></p>
+ <div id="rows" style="margin-top:18px"></div>
+ <p class="m" style="border-top:1px solid var(--line);padding-top:14px;max-width:none">Please don’t add the rows together. One attack can appear in more than one row, and many attacks are never made public. <a href="credit-unions.html">Credit union reports</a> and <a href="fincen.html">bank and credit union reports to the Treasury</a> are counted separately.</p>
+</div></section>
+<section class="soft" id="ransomware"><div class="in">
+ <h2 id="chartTitle"></h2>
+ <p class="m" id="chartText"></p>
+ <div class="two"><div><div class="key" id="key"></div><svg id="chart" tabindex="0" role="img"></svg></div><ul id="notes"></ul></div>
+ <div class="owns"><p class="own"><b>In my own words:</b> Ransomware.live monitors the websites of "ransomware gangs" on the dark web. … They do include country and business sector, but the data is obviously incomplete. <a href="sources.html#ransomware-live">More about this source</a></p></div>
+ <details><summary>See the quarterly numbers for every measure</summary><div class="scroll" tabindex="0"><table id="quarters"></table></div></details>
+</div></section>
+<section id="filings"><div class="in">
+ <h2>Financial companies that told investors about a serious cyberattack</h2>
+ <p class="m">This is a small slice of all attacks. Only public companies file these SEC notices (Form 8-K, Item 1.05), and only when they decide an attack is serious enough to matter to investors. These are the original filings since <span id="filingsFrom"></span>. Attacks disclosed under other parts of the form are not included. The SEC data’s financial group includes banks, lenders and cryptocurrency companies.</p>
+ <ul class="f" id="filingList"></ul>
+</div></section>
+</main>
+<footer><div class="in">Independent analysis of public data. Recent counts can rise as late reports arrive. Not an official site of any source listed here.<br>Passages marked “In my own words” were written by the person who runs this site. Most other text was written by AI.</div></footer>
+<div id="tip" hidden></div>
+<noscript>This page needs JavaScript to show the counts.</noscript>
+<script src="periods.js"></script><script src="home.js"></script>
+</body>
+</html>

@@ -7,17 +7,17 @@
 <title>US Cyberattack Monitor</title>
 <link rel="stylesheet" href="home.css">
 </head>
-<body>
+<body data-view="home">
 <header><div class="in">
  <div class="top"><b>US Cyberattack Monitor</b></div>
  <h1 id="title">US cyberattack counts</h1>
- <nav class="sw" aria-label="Choose which attacks to show"><a href="#all">All industries</a><a href="#financial">Financial institutions</a></nav>
 </div></header>
 <nav class="cyber-nav" aria-label="Pages"><div class="tabs"><a href="index.html" aria-current="page">Home</a><details><summary>Data</summary><div class="menu">
-  <div><b>Attacks</b><a href="documented.html">Documented attacks<small>Univ. of Maryland</small></a><a href="activity.html">Attack traffic (DDoS)<small>Cloudflare</small></a><a href="sec.html">Company notices<small>SEC, public firms</small></a><a href="csis.html">Major incidents<small>CSIS think tank</small></a></div>
+  <div><b>Attacks</b><a href="documented.html">Media Reports<small>Univ. of Maryland</small></a><a href="activity.html">Network Share<small>Cloudflare</small></a><a href="sec.html">Significant Damage<small>SEC, public firms</small></a><a href="csis.html">Tracked by CSIS<small>CSIS think tank</small></a></div>
   <div><b>Ransomware</b><a href="ransomware.html">Reported ransomware<small>Comparitech</small></a><a href="claims.html">Ransomware claims<small>Ransomware.live</small></a></div>
-  <div><b>By industry</b><a href="healthcare.html">Healthcare breaches<small>HHS (health dept.)</small></a><a href="index.html#financial">Financial institutions<small>Several sources</small></a><a href="credit-unions.html">Credit unions<small>NCUA (credit union regulator)</small></a><a href="index.html#fincen">Bank and credit union reports<small>FinCEN (Treasury)</small></a></div>
-  <div><b>Warning signs</b><a href="flaws.html">Security flaws<small>Our World in Data</small></a></div>
+  <div><b>By industry</b><a href="healthcare.html">Healthcare breaches<small>HHS (health dept.)</small></a><a href="credit-unions.html">Credit Union Breaches<small>NCUA (credit union regulator)</small></a><a href="fincen.html">Financial Institutions<small>FinCEN (Treasury)</small></a></div>
+  <div><b>Warning signs</b><a href="flaws.html#exploited">Security Flaws Exploited<small>CISA</small></a><a href="flaws.html#published">New Known Flaws<small>CVE list</small></a><a href="flaws.html#npm">Harmful code packages<small>GitHub</small></a></div>
+  <div><b>Several sources</b><a href="compare.html">Compare sources<small>This year and last year</small></a><a href="financial.html">Financial sector attacks<small>Three sources, one page</small></a></div>
  </div></details><a href="sources.html">Sources</a><a href="about.html">About</a></div></nav>
 <main>
 <section class="soft" id="tiles"><div class="in">
@@ -26,49 +26,7 @@
  <div id="tileGroups" role="status">Loading the latest counts…</div>
 </div></section>
 <section><div class="in">
- <h2 id="rowsTitle">US cyberattacks compared with a year earlier</h2>
- <p class="m" id="rowsText" role="status">Loading the latest counts…</p>
- <p class="m l" id="barsText"></p>
- <div id="rows" style="margin-top:18px"></div>
- <p class="m" style="border-top:1px solid var(--line);padding-top:14px;max-width:none">Please don’t add the rows together. One attack can appear in more than one row, and many attacks are never made public.<span id="creditUnionLink" hidden> <a href="#credit-unions">Credit union reports</a> and <a href="#fincen">bank and credit union reports to the Treasury</a> are counted separately, below.</span></p>
-</div></section>
-<section class="soft" id="ransomware"><div class="in">
- <h2 id="chartTitle"></h2>
- <p class="m" id="chartText"></p>
- <div class="two"><div><div class="key" id="key"></div><svg id="chart" tabindex="0" role="img"></svg></div><ul id="notes"></ul></div>
- <div class="owns"><div id="ownReported"><p class="own"><b>In my own words:</b> Comparitech looks strictly for ransomware attacks. … However, the data is dependent primarily on reports by third party media, and therefore will be incomplete. <a href="sources.html#comparitech">More about this source</a></p></div><p class="own"><b>In my own words:</b> Ransomware.live monitors the websites of "ransomware gangs" on the dark web. … They do include country and business sector, but the data is obviously incomplete. <a href="sources.html#ransomware-live">More about this source</a></p></div>
- <details><summary>See the quarterly numbers for every measure</summary><div class="scroll" tabindex="0"><table id="quarters"></table></div></details>
-</div></section>
-<section id="filings" hidden><div class="in">
- <h2>Financial companies that told investors about a serious cyberattack</h2>
- <p class="m">This is a small slice of all attacks. Only public companies file these SEC notices (Form 8-K, Item 1.05), and only when they decide an attack is serious enough to matter to investors. These are the original filings since <span id="filingsFrom"></span>. Attacks disclosed under other parts of the form are not included. The SEC data’s financial group includes banks, lenders and cryptocurrency companies.</p>
- <ul class="f" id="filingList"></ul>
-</div></section>
-<section class="soft" id="credit-unions" hidden><div class="in">
- <h2>Credit unions only: incidents reported to their regulator</h2>
- <p class="m">Federally insured credit unions must tell the National Credit Union Administration (NCUA) about a serious cyber incident within 72 hours. NCUA publishes only a yearly total, not the individual reports. <a href="credit-unions.html">See the credit unions page</a></p>
- <p class="own"><b>In my own words:</b> The NCUA requires reporting of cyber events within 72 hours of determining an event has occurred. <a href="sources.html#ncua">More about this source</a></p>
- <div id="creditUnionRow" style="margin-top:18px"></div>
- <p class="m" style="border-top:1px solid var(--line);padding-top:14px;max-width:none">These totals are not included in any other number on this page. NCUA counts from May to April, so they don’t line up with the January start used above. They include incidents at outside companies that credit unions rely on, so one incident may be reported by many credit unions.</p>
-</div></section>
-<section id="fincen" hidden><div class="in">
- <h2>Suspicious activity reports from banks and credit unions</h2>
- <p class="warn" id="fincenWarning"></p>
- <p class="m">Banks and credit unions must report suspicious activity to the Treasury Department’s Financial Crimes Enforcement Network (FinCEN). These are the reports each year that marked a cyberattack on the institution or its customers.<span id="fincenOther"></span></p>
- <p class="todo"><b>Placeholder:</b> my note about FinCEN goes here. Not written yet. <a href="sources.html#fincen">Sources page</a></p>
- <div class="two"><div><div class="key"><span style="--k:var(--s1)">Attacks on the institution</span><span style="--k:var(--s2)">Attacks on its customers</span></div><div class="plot" id="fincenChart"></div></div>
- <div><table id="fincenTable"></table></div></div>
- <p class="m" style="border-top:1px solid var(--line);padding-top:14px;margin-top:18px;max-width:none">These are reports, not confirmed attacks, and they can include attempts that failed. One report can appear in both lines. FinCEN combines banks and credit unions here, so these reports overlap with the credit union section above and are not included in any other number on this page. <a id="fincenLink">FinCEN yearly files</a></p>
-</div></section>
-<section><div class="in">
- <h2>Warning signs</h2>
- <p class="m">These track weaknesses and harmful code that attackers can use. They are worldwide, cover all industries and do not count attacks.</p>
- <p class="own"><b>In my own words:</b> This database is somewhat different from the other sources as it measures security flaws rather than attacks. <a href="sources.html#owid">More about this source</a></p>
- <div id="warningRows" style="margin-top:18px"></div>
-</div></section>
-<section class="soft" id="sourceNotes"><div class="in">
- <h2>About the sources</h2>
- <p class="m">Open <b>Data</b> at the top for each source’s own page, with more dates and filters. The <a href="sources.html">Sources page</a> describes where each one gets its numbers.</p>
+ <p class="m">To see the counts side by side, open <a href="compare.html">Compare sources</a>. To learn where the numbers come from, see <a href="sources.html">Sources</a>.</p>
  <details><summary>See when each source was last updated</summary><div class="scroll" tabindex="0"><table class="src" id="sources"></table></div></details>
 </div></section>
 </main>
