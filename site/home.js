@@ -102,7 +102,7 @@ const versus=v=>{const d=Math.round(v)-100;return d?Math.abs(d)+'% '+(d>0?'above
 function chartWords(){
  const c=counts[view],n=quarters.length-1,ready=c.claims&&(view!=='all'||c.reported);
  $('ransomware').querySelector('.two').hidden=!ready;
- $('key').innerHTML='';
+ $('key').innerHTML='';$('ownReported').hidden=view!=='all';
  if(view==='all'){
   $('chartTitle').textContent='Ransomware: reported attacks and gang claims';
   $('chartText').textContent=ready?'Both lines are set so their 2024 average equals 100. A line at 145 would be 45% above that average. This shows direction, not size.':'Data unavailable right now.';
@@ -183,8 +183,8 @@ async function start(){
  const count=(keys,fin)=>Object.fromEntries(keys.filter(k=>data[k]).map(k=>[k,tally(SOURCES[k].count(data[k],fin))]));
  counts={all:count(ROWS.all,false),financial:count(ROWS.financial,true),warnings:count(ROWS.warnings,false)};
  renderFixed();render();
- addEventListener('hashchange',render);
- if(['#credit-unions','#fincen'].includes(location.hash))$(location.hash.slice(1)).scrollIntoView();
+ const jump=()=>{if(['#credit-unions','#fincen'].includes(location.hash))$(location.hash.slice(1)).scrollIntoView()};
+ addEventListener('hashchange',()=>{render();jump()});jump();
  new ResizeObserver(()=>drawChart()).observe($('chart'));
 }
 

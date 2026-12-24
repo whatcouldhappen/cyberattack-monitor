@@ -17,6 +17,10 @@ The **Update and publish** job (Actions tab) runs every morning.
 
 The home page (`index.html`, `home.js`, `home.css`) reads these same files and writes its own headline and comparisons. Every row covers the same months, ending with the latest month that all its sources have finished. So it moves forward only after the by-hand files are updated too. The University of Maryland page is `documented.html`.
 
+Every page has the same four tabs: Home, Data (a menu of the data pages, grouped by topic), Sources and About. A new data page needs a link in that menu on every page.
+
+`sources.html` holds the owner's own descriptions of the sources. The notes marked "In my own words" beside the charts are sentences taken from them. Do not reword either one: when the owner changes a description, copy the new sentences to the matching notes. "Placeholder" marks text the owner has not written yet.
+
 If a source fails, the last good data stays up and the page shows a warning. If a source's secret is missing, its pages say "Not updating yet" with the date the data stops. That note goes away by itself after the first update that works.
 
 Add secrets under **Settings > Secrets and variables > Actions**. Never put a key in a file.

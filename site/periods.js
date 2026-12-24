@@ -67,7 +67,11 @@ function draw(target,rows,mode,partial,statusFor=k=>partial(k)?'incomplete':''){
  const max=Math.max(1,...rows.map(r=>r[1])),make=(tag,name,text='')=>{const e=document.createElement(tag);e.className=name;e.textContent=text;return e};
  target.replaceChildren(...rows.map(([k,v])=>{const row=make('div','source-bar'),track=make('div','source-bar-track'),fill=make('div','source-bar-fill'),words=statusFor(k);fill.style.width=100*v/max+'%';if(words)fill.style.opacity='.45';track.append(fill);row.append(make('span','',k+(words?' ('+words+')':'')),track,make('b','',fmt(v)));return row}));
 }
-// On a phone the page links scroll sideways; start with the current page in view.
-const here=document.querySelector('.cyber-nav a[aria-current]');if(here)here.parentElement.scrollLeft=here.offsetLeft-here.parentElement.offsetLeft-40;
+// The Data menu closes after a choice, a click elsewhere or the Escape key.
+const menu=document.querySelector('.cyber-nav details');
+if(menu){
+ document.addEventListener('click',e=>{if(menu.open&&(!menu.contains(e.target)||e.target.closest('a')))menu.open=false});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}});
+}
 return {lastDay,paused,updatedFrom,iso,today,add,monthEnd,priorMonth,completeMonth,cap,bounds,incomplete,preliminaryStart,preliminaryCutoff,change,summaryChange,updateLabel,updated,fmt,draw,plot};
 })();
