@@ -17,7 +17,7 @@ The **Update and publish** job (Actions tab) runs every morning.
 
 The home page (`index.html`), Compare sources (`compare.html`) and Financial sector attacks (`financial.html`) share `home.js` and `home.css`, and read the same data files as the other pages. They compare the same months for every source, ending with the latest month that all sources have finished. So they move forward only after the by-hand files are updated too. The home page is tiles only: each one shows a number and opens that source's page. The tiles use the same counts and months as Compare sources, except CSIS (not in that table), Cloudflare (a weekly share), and NCUA and FinCEN (yearly totals). The tile headlines and the line below each are the owner's wording: do not reword them.
 
-The date lists and the tick-one-or-more lists on the source pages are `range` and `picker` in `periods.js`.
+The date lists and the tick-one-or-more lists on the source pages are `range` and `picker` in `periods.js`. When two to four things are ticked, `lines` gives each its own line, with an option to add them together.
 
 Every page has the same four tabs: Home, Data (a menu of the data pages, grouped by topic), Sources and About. A new data page needs a link in that menu on every page.
 

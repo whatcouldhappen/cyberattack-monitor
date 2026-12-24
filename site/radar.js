@@ -1,5 +1,5 @@
 'use strict';
-const $=id=>document.getElementById(id),COLORS=['var(--s1)','var(--s2)','var(--s3)','var(--s4)'];
+const $=id=>document.getElementById(id);
 const fmt=n=>Number.isFinite(n)?n.toLocaleString('en-US',{maximumFractionDigits:2}):'—';
 let share=null,total=null,view=null,pending=0;
 const number=v=>v===null||v===''||v===undefined?null:Number.isFinite(Number(v))?Number(v):null;
@@ -9,9 +9,8 @@ function state(title,description){const s=document.createElement('strong'),p=doc
 // A period is complete once Cloudflare's data covers all of it.
 function complete(day,source,span){const end=Monitor.add(day,span),known=[source.requestEnd?.slice(0,10)||Monitor.today(),/^\d{4}-\d{2}-\d{2}/.test(source.lastUpdated||'')?source.lastUpdated.slice(0,10):Monitor.today(),Monitor.today()].sort()[0];return end<=known&&(!source.requestStart||day>=source.requestStart.slice(0,10))&&(span!==7||new Date(day+'T00:00:00Z').getUTCDay()===1)}
 const dates=Monitor.range({from:'radarFrom',to:'radarThrough'},()=>render());
-// Up to four industries. An industry keeps its color while it stays chosen.
-const industries=Monitor.picker('radarIndustry',{need:true,max:4,chosen:['Financial Services']},()=>render()),slots=[];
-function colorOf(name){for(let i=0;i<4;i++)if(slots[i]&&!industries.list.includes(slots[i]))slots[i]=null;let i=slots.indexOf(name);if(i<0){i=[0,1,2,3].find(n=>!slots[n]);slots[i]=name}return COLORS[i]}
+// Up to four industries.
+const industries=Monitor.picker('radarIndustry',{need:true,max:4,chosen:['Financial Services']},()=>render());
 function render(){
  if(!share)return;
  const all=$('radarShow').value==='total',source=all?total:share;
@@ -22,7 +21,7 @@ function render(){
  Monitor.updatedFrom(source,source.lastUpdated||source.fetchedAt);
  const span=source.interval==='1w'?7:1,word=span===7?'week':'day',unit=all?'':'%';
  const days=source.timestamps.map(d=>d.slice(0,10)),keep=days.map((d,i)=>i).filter(i=>days[i]>=dates.from&&days[i]<=dates.to),shown=keep.map(i=>days[i]),done=shown.map(d=>complete(d,source,span));
- const series=(all?[['All industries',source.values]]:industries.list.map(n=>[n,source.industries[n]||[]])).map(([name,v])=>({name:clean(name),color:all?COLORS[0]:colorOf(name),values:keep.map(i=>number(v[i]))}));
+ const series=(all?[['All industries',source.values]]:industries.list.map(n=>[n,source.industries[n]||[]])).map(([name,v])=>({name:clean(name),color:all?'var(--s1)':industries.color(name),values:keep.map(i=>number(v[i]))}));
  $('radarUnit').textContent=all?'Relative attack traffic, not a count of attacks. The highest '+word+' in the Dates choice is 100, so 50 means half of that peak. Changing Dates changes the scale.':'Share of all measured attack traffic aimed at each industry. Not a count of attacks.';
  const finished=shown.map((d,i)=>i).filter(i=>done[i]).slice(-2);
  $('radarFigures').replaceChildren(...series.map(s=>{

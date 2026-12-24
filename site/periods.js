@@ -70,7 +70,7 @@ function draw(target,rows,mode,partial,statusFor=k=>partial(k)?'incomplete':''){
 // ---- Choices shared by the source pages ----
 // A list to tick one or more from. Nothing ticked means everything, unless "need" is set.
 function picker(id,{all='',max=0,need=false,chosen=[]},change){
- const box=document.getElementById(id),on=new Set(chosen);let values=[];
+ const box=document.getElementById(id),on=new Set(chosen),slots=[];let values=[];
  const summary=document.createElement('summary'),list=document.createElement('div');list.className='choices';box.replaceChildren(summary,list);
  const words=()=>on.size===0?all:on.size===1?[...on][0]:on.size+' chosen';
  function sync(){
@@ -80,6 +80,8 @@ function picker(id,{all='',max=0,need=false,chosen=[]},change){
  }
  const api={
   has:v=>!on.size||on.has(v),get list(){return values.filter(v=>on.has(v))},get text(){return on.size?api.list.join('; '):all},
+  // Line colors, for up to four choices. A choice keeps its color while it stays ticked.
+  color(v){for(let i=0;i<4;i++)if(slots[i]&&!on.has(slots[i]))slots[i]=null;let i=slots.indexOf(v);if(i<0){i=[0,1,2,3].find(n=>!slots[n]);slots[i]=v}return 'var(--s'+(i+1)+')'},
   set(v){on.clear();for(const x of v)on.add(x);sync()},
   fill(v){
    values=v;for(const x of [...on])if(!v.includes(x))on.delete(x);
@@ -101,6 +103,21 @@ function range({from,to,history},change){
   if(H?.value==='custom'&&old.every(x=>k.includes(x)))[F.value,T.value]=old;else preset();
  }};
 }
+// The Lines choice, shown once two or more things are ticked in a list. by() gives the list to draw one line per choice for, or null for one line.
+function lines(pickers,change){
+ const S=document.getElementById('lines'),note=document.getElementById('linesNote');S.addEventListener('change',change);
+ return ()=>{
+  const many=Object.keys(pickers).filter(k=>pickers[k].list.length>1);
+  S.parentElement.hidden=!many.length;note.hidden=true;for(const o of S.options)o.disabled=o.value!=='sum'&&!many.includes(o.value);
+  if(!many.length)return null;
+  if(S.value==='sum')return null;
+  if(!many.includes(S.value))S.value=many[0];
+  const p=pickers[S.value];if(p.list.length<=4)return p;
+  note.textContent='Up to 4 choices can have their own line. You have '+p.list.length+', so they are added together.';note.hidden=false;return null;
+ };
+}
+// Extra table headings, one for each separate line.
+function columns(row,series){for(const x of row.querySelectorAll('.extra'))x.remove();for(const s of series){const th=document.createElement('th');th.className='extra';th.textContent=s.name;row.append(th)}}
 const months=(a,b)=>{const out=[];for(let m=a.slice(0,7);m<=b.slice(0,7);m=add(monthEnd(m),1).slice(0,7))out.push(m);return out};
 // The names and colors above a chart that has more than one line.
 function key(target,series){target.replaceChildren(...(series.length<2?[]:series.map(s=>{const e=document.createElement('span');e.style.setProperty('--k',s.color);e.textContent=s.name;return e})))}
@@ -116,5 +133,5 @@ if(menu){
  document.addEventListener('click',e=>{if(menu.open&&(!menu.contains(e.target)||e.target.closest('a')))menu.open=false});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}});
 }
-return {lastDay,paused,updatedFrom,iso,today,add,monthEnd,priorMonth,completeMonth,cap,bounds,incomplete,preliminaryStart,preliminaryCutoff,change,summaryChange,updateLabel,updated,fmt,draw,plot,picker,range,months,key,download};
+return {lastDay,paused,updatedFrom,iso,today,add,monthEnd,priorMonth,completeMonth,cap,bounds,incomplete,preliminaryStart,preliminaryCutoff,change,summaryChange,updateLabel,updated,fmt,draw,plot,picker,range,lines,columns,months,key,download};
 })();
