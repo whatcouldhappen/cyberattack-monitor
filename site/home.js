@@ -35,7 +35,7 @@ const TEXT={
 };
 const ROWS={all:['umd','reported','claims','hhs','sec'],financial:['umd','claims','sec'],warnings:['exploited','published','npm']};
 
-let creditUnions=null,fincen=null,data={},year,lastMonth,quarters=[],counts={},view='all';
+let creditUnions=null,fincen=null,csis=null,radar=null,data={},year,lastMonth,quarters=[],counts={},view='all';
 
 // ---- Counting ----
 const quarterOf=p=>p.slice(0,4)+' Q'+Math.ceil(+p.slice(5,7)/3);
@@ -131,7 +131,7 @@ function headline(){
 function render(){
  if(['#financial','#credit-unions','#fincen'].includes(location.hash))view='financial';else if(location.hash==='#all'||!location.hash)view='all';
  const c=counts[view],fin=view==='financial';
- $('title').textContent=headline();
+ $('title').textContent=headline();$('tiles').hidden=fin;
  $('rowsTitle').textContent=fin?'Attacks on US financial institutions':'US cyberattacks compared with a year earlier';
  $('rowsText').textContent=(lastMonth===12?'Each row compares full years.':lastMonth===1?'Each row compares January only.':`Each row compares the same ${NUMBERS[lastMonth]} months, January to ${MONTHS[lastMonth-1]}.`)+(fin?' Sources define the group differently, but it generally covers banks, lenders, insurers and investment firms.':'');
  $('barsText').textContent=`Each small bar is three months, through ${quarterName(quarters.at(-1)).split(' to ')[1]}. Dark blue bars are ${year}.`;
@@ -168,22 +168,68 @@ function renderFincen(){
  $('fincenLink').href=fincen.url;
  M.plot($('fincenChart'),y.map(r=>String(r.year)),[{name:'On the institution',color:BLUE,values:y.map(r=>r.institution)},{name:'On customers',color:ORANGE,values:y.map(r=>r.customers)}]);
 }
+// ---- Tiles: a short look at each topic, in the same order as the Data menu ----
+const validCsis=d=>Array.isArray(d.entries)&&d.entries.length>0&&isMonth(d.through);
+const validRadar=d=>Array.isArray(d.timestamps)&&Array.isArray(d.industries?.['Financial Services'])&&d.industries['Financial Services'].length===d.timestamps.length;
+const against=(c,when)=>tooFew(c)?(c.now===c.before?'Same as ':fmt(Math.abs(c.now-c.before))+(c.now>c.before?' more':' fewer')+' than ')+when:percent(c)?(percent(c)>0?'▲ Up ':'▼ Down ')+Math.abs(percent(c))+'% vs '+when:'About level with '+when;
+function spark(values,from,to){
+ const top=Math.max(...values)||1,x=i=>100*i/(values.length-1),y=v=>38-34*v/top,last=values.length-1;
+ return `<span class="spark" aria-hidden="true"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><polyline points="${values.map((v,i)=>x(i)+','+y(v)).join(' ')}"/></svg><i style="top:${y(values[last])}px"></i></span><span class="ends" aria-hidden="true"><span>${from}</span><span>${to}</span></span>`;
+}
+const lastQuarter=()=>MONTHS[+quarters.at(-1).slice(-1)*3-1].slice(0,3)+' '+quarters.at(-1).slice(0,4);
+// Same months and same counts as the comparison table.
+const counted=(c,source,note,warn='')=>c&&{source,note,warn,number:fmt(c.now),when:period(year),change:against(c,period(year-1).replace('–','\u2060–\u2060')),line:spark(c.quarters,FIRST,lastQuarter())};
+function csisTile(){
+ if(!csis||csis.through<year+'-'+String(lastMonth).padStart(2,'0'))return null;
+ return counted(tally(csis.entries.map(r=>[r.period,1])),'CSIS','Selected by a think tank');
+}
+// Cloudflare gives a share, not a count. This is the view its page opens on: US network attacks, by week.
+function radarTile(){
+ if(!radar)return null;
+ const done=radar.timestamps.map((t,i)=>[t,Number(radar.industries['Financial Services'][i])]).filter(([t])=>Date.parse(t)+7*864e5<=Date.parse(radar.requestEnd));
+ if(done.length<2||!done.every(r=>Number.isFinite(r[1])))return null;
+ const [a,b]=done.slice(-2).map(r=>r[1].toFixed(1)),day=t=>MONTHS[+t.slice(5,7)-1].slice(0,3)+' '+(+t.slice(8,10));
+ return {source:'Cloudflare',note:'Share of US attack traffic aimed at financial firms, not a count',warn:M.paused(radar),number:b+'%',when:'Week of '+day(done.at(-1)[0]),change:a===b?'Same as the week before':(+b>+a?'▲ Up':'▼ Down')+' from '+a+'% the week before',line:spark(done.map(r=>r[1]),day(done[0][0]),day(done.at(-1)[0]))};
+}
+function creditUnionTile(){
+ if(!creditUnions)return null;
+ const [a,b]=creditUnions.years.slice(-2),when=[b.start,b.end].map(d=>MONTHS[+d.slice(5,7)-1].slice(0,3)+' '+d.slice(0,4)).join(' – ');
+ return {source:'NCUA',note:'Incidents reported to their regulator, published once a year',number:fmt(b.incidents),when,change:against({before:a.incidents,now:b.incidents},'the year before')};
+}
+function fincenTile(){
+ if(!fincen)return null;
+ const y=fincen.years,[a,b]=y.slice(-2);
+ return {source:'FinCEN',note:'Reported attacks on the institution',warn:'Old data: stops in '+b.year,number:fmt(b.institution),when:String(b.year),change:against({before:a.institution,now:b.institution},String(a.year)),line:spark(y.map(r=>r.institution),y[0].year,b.year)};
+}
+function renderTiles(){
+ const c=counts.all,w=counts.warnings,p=k=>M.paused(data[k]);
+ const groups=[
+  ['Attacks',[['Documented attacks',counted(c.umd,'Univ. of Maryland','Found in public reports, leaving out a method added in 2025'),'documented.html'],['Attack traffic (DDoS)',radarTile(),'activity.html'],['Company notices',counted(c.sec,'SEC','Filed by public companies'),'sec.html'],['Major incidents',csisTile(),'csis.html']]],
+  ['Ransomware',[['Reported ransomware',counted(c.reported,'Comparitech','Late reports can raise recent counts'),'ransomware.html'],['Ransomware claims',counted(c.claims,'Ransomware.live','Claimed by criminals, unproven',p('claims')),'claims.html']]],
+  ['By industry',[['Healthcare breaches',counted(c.hhs,'HHS','Hacking and IT breaches only'),'healthcare.html'],['Financial institutions',counted(counts.financial.umd,'Univ. of Maryland','Documented attacks'),'#financial'],['Credit unions',creditUnionTile(),'credit-unions.html'],['Bank and credit union reports',fincenTile(),'#fincen']]],
+  ['Warning signs (worldwide, not attacks)',[['Flaws used in attacks',counted(w.exploited,'CISA, via Our World in Data','Security flaws attackers are known to use'),'flaws.html'],['New flaws published',counted(w.published,'CVE list, via Our World in Data','Most are never known to be used'),'flaws.html'],['Harmful code packages',counted(w.npm,'GitHub, via Our World in Data','Found in npm, a shared code library'),'flaws.html']]]
+ ];
+ $('tileGroups').removeAttribute('role');
+ $('tileGroups').innerHTML=groups.map(([name,tiles])=>`<h3>${name}</h3><div class="tiles" style="--n:${tiles.length}">`+tiles.map(([title,t,href])=>`<a class="tile" href="${href}"><b>${title}</b>`+(t?`<small>${esc(t.note)}</small>${t.warn?`<small class="warn">${esc(t.warn)}</small>`:''}<strong>${t.number}</strong><small>${t.when}</small><span class="chg">${t.change}</span>${t.line||'<small class="noline">Too few years for a trend line</small>'}<small class="from">${t.source}</small>`:'<small class="warn">Data unavailable right now.</small>')+'</a>').join('')+'</div>').join('');
+}
 async function start(){
+ const optional=(file,valid,keep)=>fetch(file,{signal:AbortSignal.timeout(25000)}).then(r=>r.ok?r.json():null).then(d=>{if(d&&valid(d))keep(d)}).catch(e=>console.error(file,e));
+ const tileFiles=[optional('csis-snapshot.json',validCsis,d=>csis=d),optional('api/radar/us-3-90-1w-share.json',validRadar,d=>radar=d)];
  const fincenFile=fetch('fincen.json',{signal:AbortSignal.timeout(25000)}).then(r=>r.ok?r.json():null).then(d=>{if(d&&validFincen(d)){fincen=d;renderFincen()}}).catch(e=>console.error('fincen.json',e));
  const creditUnionFile=fetch('credit-unions.json',{signal:AbortSignal.timeout(25000)}).then(r=>r.ok?r.json():null).then(d=>{if(d&&validCreditUnions(d)){creditUnions=d;renderCreditUnions()}}).catch(e=>console.error('credit-unions.json',e));
  await Promise.all(Object.entries(SOURCES).map(async([key,s])=>{
   try{const r=await fetch(s.file,{signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(!s.valid(d))throw Error('unexpected format');data[key]=d}
   catch(e){console.error(s.file,e)}
  }));
- await creditUnionFile;await fincenFile;
+ await creditUnionFile;await fincenFile;await Promise.all(tileFiles);
  const last=Object.keys(data).map(k=>SOURCES[k].last(data[k])).sort()[0];
  if(!last){$('rowsText').textContent='The data could not be loaded. Please try again later.';$('ransomware').hidden=true;return}
  year=+last.slice(0,4);lastMonth=+last.slice(5,7);
  for(let y=+FIRST;y<=year;y++)for(let q=1;q<=4;q++)if(y<year||q*3<=lastMonth)quarters.push(y+' Q'+q);
  const count=(keys,fin)=>Object.fromEntries(keys.filter(k=>data[k]).map(k=>[k,tally(SOURCES[k].count(data[k],fin))]));
  counts={all:count(ROWS.all,false),financial:count(ROWS.financial,true),warnings:count(ROWS.warnings,false)};
- renderFixed();render();
- const jump=()=>{if(['#credit-unions','#fincen'].includes(location.hash))$(location.hash.slice(1)).scrollIntoView()};
+ renderFixed();renderTiles();render();
+ const jump=()=>{if(location.hash==='#financial')scrollTo(0,0);else if(['#credit-unions','#fincen'].includes(location.hash))$(location.hash.slice(1)).scrollIntoView()};
  addEventListener('hashchange',()=>{render();jump()});jump();
  new ResizeObserver(()=>drawChart()).observe($('chart'));
 }
