@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Financial Institutions | US Cyberattack Monitor</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="in"><div class="top"><b>US Cyberattack Monitor</b></div><h1>Financial Institutions</h1><p>Suspicious activity reports from banks and credit unions. Source: FinCEN, part of the Treasury Department.</p></div></header>
+<nav class="cyber-nav" aria-label="Pages"><div class="tabs"><a href="index.html">Home</a><details class="here"><summary>Data</summary><div class="menu">
+  <div><b>Attacks</b><a href="documented.html">Media Reports<small>Univ. of Maryland</small></a><a href="activity.html">Network Share<small>Cloudflare</small></a><a href="sec.html">Significant Damage<small>SEC, public firms</small></a><a href="csis.html">Tracked by CSIS<small>CSIS think tank</small></a></div>
+  <div><b>Ransomware</b><a href="ransomware.html">Reported ransomware<small>Comparitech</small></a><a href="claims.html">Ransomware claims<small>Ransomware.live</small></a></div>
+  <div><b>By industry</b><a href="healthcare.html">Healthcare breaches<small>HHS (health dept.)</small></a><a href="credit-unions.html">Credit Union Breaches<small>NCUA (credit union regulator)</small></a><a href="fincen.html" aria-current="page">Financial Institutions<small>FinCEN (Treasury)</small></a></div>
+  <div><b>Warning signs</b><a href="flaws.html#exploited">Security Flaws Exploited<small>CISA</small></a><a href="flaws.html#published">New Known Flaws<small>CVE list</small></a><a href="flaws.html#npm">Harmful code packages<small>GitHub</small></a></div>
+  <div><b>Several sources</b><a href="compare.html">Compare sources<small>This year and last year</small></a><a href="financial.html">Financial sector attacks<small>Three sources, one page</small></a></div>
+ </div></details><a href="sources.html">Sources</a><a href="about.html">About</a></div></nav>
+<main>
+<p class="radar-state warn" id="fincenWarning" role="status">Loading source data…</p>
+<section class="panel">
+ <h2>Cyberattack reports each year</h2>
+ <p>Banks and credit unions must report suspicious activity to the Treasury Department’s Financial Crimes Enforcement Network (FinCEN). These are the reports each year that marked a cyberattack on the institution or its customers.</p>
+ <div id="fincenData" hidden>
+  <div class="controls radar-filters"><label>From<select id="fincenFrom"></select></label><label>Through<select id="fincenThrough"></select></label><div class="field"><span id="fincenKindLabel">Who was attacked</span><details class="pick" id="fincenKind" aria-labelledby="fincenKindLabel"></details></div></div>
+  <h3>Reports over time</h3>
+  <div class="own"><b>Written by AI</b><ul><li>We show the yearly number of Suspicious Activity Reports that marked a cyber event, for banks and credit unions combined.</li><li>These are reports, not confirmed attacks. Attempts that failed must be reported too, and one report can cover several events.</li></ul><a href="sources.html#fincen">More about this source</a></div>
+  <div class="key" id="fincenKey"></div>
+  <div class="source-chart" id="fincenChart"></div>
+  <div class="section-heading"><h3>Yearly counts</h3><button id="fincenExport" type="button">Export CSV</button></div>
+  <div class="table-wrap periods"><table><thead><tr id="fincenHead"></tr></thead><tbody id="fincenRows"></tbody></table></div>
+ </div>
+</section>
+<section class="panel soft"><h2>Measurement notes</h2><ul>
+ <li>These are reports, not confirmed attacks, and they can include attempts that failed.</li>
+ <li>One report can appear in more than one group, so the groups should not be added together.</li>
+ <li>FinCEN combines banks and credit unions here, so these reports overlap with the <a href="credit-unions.html">Credit Union Breaches</a> page. They are not included in any other number on this site.</li>
+ <li>FinCEN publishes yearly totals only. New years are added by hand.</li>
+</ul><p><a id="fincenLink" href="https://www.fincen.gov/resources/reports/sar-stats/sar-filings-industry">FinCEN yearly files</a></p></section>
+</main>
+<footer><div class="in">Independent analysis of public data. Recent counts can rise as late reports arrive. Not an official site of any source listed here.<br>The source notes were written by the person who runs this site and edited with AI, except those marked “Written by AI”. Most other text was written by AI.</div></footer>
+<script src="periods.js"></script><script src="fincen.js"></script>
+</body>
+</html>

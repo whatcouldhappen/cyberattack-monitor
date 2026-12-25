@@ -4,12 +4,18 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Credit union cyber incidents | US Cyberattack Monitor</title>
+<title>Credit Union Breaches | US Cyberattack Monitor</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><div class="in"><div class="top"><b>US Cyberattack Monitor</b></div><h1>Credit union cyber incidents</h1><p>Serious incidents that credit unions reported to their federal regulator. Source: National Credit Union Administration (NCUA).</p></div></header>
-<nav class="cyber-nav" aria-label="Pages"><div><a href="index.html">Home<small>Summary</small></a><a href="documented.html">Documented attacks<small>Univ. of Maryland</small></a><a href="ransomware.html">Reported ransomware<small>Comparitech</small></a><a href="claims.html">Ransomware claims<small>Ransomware.live</small></a><a href="activity.html">Attack traffic (DDoS)<small>Cloudflare</small></a><a href="healthcare.html">Healthcare breaches<small>HHS (health dept.)</small></a><a href="credit-unions.html" aria-current="page">Credit unions<small>NCUA (credit union regulator)</small></a><a href="sec.html">Company notices<small>SEC, public firms</small></a><a href="flaws.html">Security flaws<small>Our World in Data</small></a><a href="csis.html">Major incidents<small>CSIS think tank</small></a></div></nav>
+<header><div class="in"><div class="top"><b>US Cyberattack Monitor</b></div><h1>Credit Union Breaches</h1><p>Serious incidents that credit unions reported to their federal regulator. Source: National Credit Union Administration (NCUA).</p></div></header>
+<nav class="cyber-nav" aria-label="Pages"><div class="tabs"><a href="index.html">Home</a><details class="here"><summary>Data</summary><div class="menu">
+  <div><b>Attacks</b><a href="documented.html">Media Reports<small>Univ. of Maryland</small></a><a href="activity.html">Network Share<small>Cloudflare</small></a><a href="sec.html">Significant Damage<small>SEC, public firms</small></a><a href="csis.html">Tracked by CSIS<small>CSIS think tank</small></a></div>
+  <div><b>Ransomware</b><a href="ransomware.html">Reported ransomware<small>Comparitech</small></a><a href="claims.html">Ransomware claims<small>Ransomware.live</small></a></div>
+  <div><b>By industry</b><a href="healthcare.html">Healthcare breaches<small>HHS (health dept.)</small></a><a href="credit-unions.html" aria-current="page">Credit Union Breaches<small>NCUA (credit union regulator)</small></a><a href="fincen.html">Financial Institutions<small>FinCEN (Treasury)</small></a></div>
+  <div><b>Warning signs</b><a href="flaws.html#exploited">Security Flaws Exploited<small>CISA</small></a><a href="flaws.html#published">New Known Flaws<small>CVE list</small></a><a href="flaws.html#npm">Harmful code packages<small>GitHub</small></a></div>
+  <div><b>Several sources</b><a href="compare.html">Compare sources<small>This year and last year</small></a><a href="financial.html">Financial sector attacks<small>Three sources, one page</small></a></div>
+ </div></details><a href="sources.html">Sources</a><a href="about.html">About</a></div></nav>
 <main>
 <p class="radar-state" id="sourceUpdated" role="status">Last updated: checking…</p>
 <section class="panel">
@@ -18,7 +24,7 @@
  <p id="cuState" role="status">Loading source data…</p>
  <div id="cuData" hidden>
   <section class="kpis source-kpis" id="cuFigures"></section>
-  <h3>Average per month</h3>
+  <h3>Average per month</h3><div class="own"><ul><li>The NCUA requires reporting of cyber events within 72 hours of determining an event has occurred.</li><li>The NCUA publishes that data, but only as yearly totals, not individual incidents.</li></ul><a href="sources.html#ncua">More about this source</a></div>
   <p>The first period covers only eight months, so monthly averages are a fairer comparison than totals.</p>
   <div id="cuChart" class="source-chart"></div>
   <h3>The numbers</h3>
@@ -29,11 +35,11 @@
  <li>Since September 1, 2023, federally insured credit unions must tell NCUA about a serious cyber incident within 72 hours. That includes a major loss of data, a disruption of vital member services or a serious effect on operations.</li>
  <li>The totals include incidents at outside companies that credit unions rely on, so one incident may be reported by many credit unions. <span id="cuShare"></span></li>
  <li>These are reported incidents, not confirmed attacks. They include ransomware, email scams and ATM attacks.</li>
- <li>The totals are not added to any other number on this site. Some of the same incidents may also appear in the bank and credit union reports on the <a href="index.html#fincen">home page</a>.</li>
+ <li>The totals are not added to any other number on this site. Some of the same incidents may also appear in the bank and credit union reports on the <a href="fincen.html">Financial Institutions page</a>.</li>
  <li>New totals are added by hand once a year, after NCUA publishes its report to Congress.</li>
 </ul><p><a href="https://ncua.gov/regulation-supervision/regulatory-compliance-resources/cybersecurity-resources/cyber-incident-reporting-guide">NCUA reporting rules</a></p></section>
 </main>
-<footer><div class="in">Independent analysis of public data. Recent counts can rise as late reports arrive. Not an official site of any source listed here.</div></footer>
+<footer><div class="in">Independent analysis of public data. Recent counts can rise as late reports arrive. Not an official site of any source listed here.<br>The source notes were written by the person who runs this site and edited with AI, except those marked “Written by AI”. Most other text was written by AI.</div></footer>
 <script src="periods.js"></script><script src="credit-unions.js"></script>
 </body>
 </html>

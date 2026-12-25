@@ -15,7 +15,13 @@ The **Update and publish** job (Actions tab) runs every morning.
 | NCUA credit union totals (`credit-unions.json`) | By hand, once a year | No |
 | FinCEN bank and credit union reports (`fincen.json`) | By hand, when FinCEN posts a new year | No |
 
-The home page (`index.html`, `home.js`, `home.css`) reads these same files and writes its own headline and comparisons. Every row covers the same months, ending with the latest month that all its sources have finished. So it moves forward only after the by-hand files are updated too. The University of Maryland page is `documented.html`.
+The home page (`index.html`), Compare sources (`compare.html`) and Financial sector attacks (`financial.html`) share `home.js` and `home.css`, and read the same data files as the other pages. They compare the same months for every source, ending with the latest month that all sources have finished. So they move forward only after the by-hand files are updated too. The home page is tiles only: each one shows a number and opens that source's page. The tiles use the same counts and months as Compare sources, except CSIS (not in that table), Cloudflare (a weekly share), and NCUA and FinCEN (yearly totals). The tile headlines and the line below each are the owner's wording: do not reword them.
+
+The date lists and the tick-one-or-more lists on the source pages are `range` and `picker` in `periods.js`. When two to four things are ticked, `lines` gives each its own line, with an option to add them together.
+
+Every page has the same four tabs: Home, Data (a menu of the data pages, grouped by topic), Sources and About. A new data page needs a link in that menu on every page.
+
+`sources.html` holds the owner's descriptions of the sources, corrected and turned into bullet points by AI at the owner's request. CSIS and FinCEN are marked "Written by AI" because AI drafted them. The notes beside the charts repeat some of those bullets: when a bullet changes, change the matching notes too. Do not add new claims to the owner's notes without approval. The About text was drafted by AI from what the owner said, and its footer says so.
 
 If a source fails, the last good data stays up and the page shows a warning. If a source's secret is missing, its pages say "Not updating yet" with the date the data stops. That note goes away by itself after the first update that works.
 

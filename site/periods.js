@@ -67,7 +67,71 @@ function draw(target,rows,mode,partial,statusFor=k=>partial(k)?'incomplete':''){
  const max=Math.max(1,...rows.map(r=>r[1])),make=(tag,name,text='')=>{const e=document.createElement(tag);e.className=name;e.textContent=text;return e};
  target.replaceChildren(...rows.map(([k,v])=>{const row=make('div','source-bar'),track=make('div','source-bar-track'),fill=make('div','source-bar-fill'),words=statusFor(k);fill.style.width=100*v/max+'%';if(words)fill.style.opacity='.45';track.append(fill);row.append(make('span','',k+(words?' ('+words+')':'')),track,make('b','',fmt(v)));return row}));
 }
-// On a phone the page links scroll sideways; start with the current page in view.
-const here=document.querySelector('.cyber-nav a[aria-current]');if(here)here.parentElement.scrollLeft=here.offsetLeft-here.parentElement.offsetLeft-40;
-return {lastDay,paused,updatedFrom,iso,today,add,monthEnd,priorMonth,completeMonth,cap,bounds,incomplete,preliminaryStart,preliminaryCutoff,change,summaryChange,updateLabel,updated,fmt,draw,plot};
+// ---- Choices shared by the source pages ----
+// A list to tick one or more from. Nothing ticked means everything, unless "need" is set.
+function picker(id,{all='',max=0,need=false,chosen=[]},change){
+ const box=document.getElementById(id),on=new Set(chosen),slots=[];let values=[];
+ const summary=document.createElement('summary'),list=document.createElement('div');list.className='choices';box.replaceChildren(summary,list);
+ const words=()=>on.size===0?all:on.size===1?[...on][0]:on.size+' chosen';
+ function sync(){
+  summary.textContent=words();summary.setAttribute('aria-label',(document.getElementById(id+'Label')?.textContent||'')+': '+words());
+  for(const i of list.querySelectorAll('input')){i.checked=on.has(i.value);i.disabled=!i.checked&&max>0&&on.size>=max||i.checked&&need&&on.size===1}
+  const b=list.querySelector('button');if(b)b.disabled=!on.size;
+ }
+ const api={
+  has:v=>!on.size||on.has(v),get list(){return values.filter(v=>on.has(v))},get text(){return on.size?api.list.join('; '):all},
+  // Line colors, for up to four choices. A choice keeps its color while it stays ticked.
+  color(v){for(let i=0;i<4;i++)if(slots[i]&&!on.has(slots[i]))slots[i]=null;let i=slots.indexOf(v);if(i<0){i=[0,1,2,3].find(n=>!slots[n]);slots[i]=v}return 'var(--s'+(i+1)+')'},
+  set(v){on.clear();for(const x of v)on.add(x);sync()},
+  fill(v){
+   values=v;for(const x of [...on])if(!v.includes(x))on.delete(x);
+   list.replaceChildren(...v.map(x=>{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.value=x;i.addEventListener('change',()=>{i.checked?on.add(x):on.delete(x);sync();change()});l.append(i,x);return l}));
+   if(!need){const b=document.createElement('button');b.type='button';b.textContent=all;b.addEventListener('click',()=>{on.clear();sync();change()});list.prepend(b)}
+   sync();
+  }
+ };
+ return api;
+}
+// From and Through lists, with an optional list of quick ranges that sets both.
+function range({from,to,history},change){
+ const F=document.getElementById(from),T=document.getElementById(to),H=history&&document.getElementById(history);let keys=[];
+ const preset=()=>{const n=Number(H?.value);T.value=keys.at(-1);F.value=n>0&&n<keys.length?keys.at(-n):keys[0]};
+ H?.addEventListener('change',()=>{preset();change()});
+ for(const s of [F,T])s.addEventListener('change',()=>{if(F.value>T.value)(s===F?T:F).value=s.value;if(H)H.value='custom';change()});
+ return {get from(){return F.value},get to(){return T.value},fill(k){
+  const old=[F.value,T.value];keys=k;for(const s of [F,T])s.replaceChildren(...[...k].reverse().map(x=>new Option(x,x)));
+  if(H?.value==='custom'&&old.every(x=>k.includes(x)))[F.value,T.value]=old;else preset();
+ }};
+}
+// The Lines choice, shown once two or more things are ticked in a list. by() gives the list to draw one line per choice for, or null for one line.
+function lines(pickers,change){
+ const S=document.getElementById('lines'),note=document.getElementById('linesNote');S.addEventListener('change',change);
+ return ()=>{
+  const many=Object.keys(pickers).filter(k=>pickers[k].list.length>1);
+  S.parentElement.hidden=!many.length;note.hidden=true;for(const o of S.options)o.disabled=o.value!=='sum'&&!many.includes(o.value);
+  if(!many.length)return null;
+  if(S.value==='sum')return null;
+  if(!many.includes(S.value))S.value=many[0];
+  const p=pickers[S.value];if(p.list.length<=4)return p;
+  note.textContent='Up to 4 choices can have their own line. You have '+p.list.length+', so they are added together.';note.hidden=false;return null;
+ };
+}
+// Extra table headings, one for each separate line.
+function columns(row,series){for(const x of row.querySelectorAll('.extra'))x.remove();for(const s of series){const th=document.createElement('th');th.className='extra';th.textContent=s.name;row.append(th)}}
+const months=(a,b)=>{const out=[];for(let m=a.slice(0,7);m<=b.slice(0,7);m=add(monthEnd(m),1).slice(0,7))out.push(m);return out};
+// The names and colors above a chart that has more than one line.
+function key(target,series){target.replaceChildren(...(series.length<2?[]:series.map(s=>{const e=document.createElement('span');e.style.setProperty('--k',s.color);e.textContent=s.name;return e})))}
+function download(name,rows){
+ const quote=v=>{const s=String(v??'');return '"'+(typeof v==='string'&&/^[=+@-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"'};
+ const url=URL.createObjectURL(new Blob([rows.map(r=>r.map(quote).join(',')).join('\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+document.addEventListener('click',e=>{for(const d of document.querySelectorAll('.pick[open]'))if(!d.contains(e.target))d.open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const d of document.querySelectorAll('.pick[open]')){d.open=false;d.querySelector('summary').focus()}});
+// The Data menu closes after a choice, a click elsewhere or the Escape key.
+const menu=document.querySelector('.cyber-nav details');
+if(menu){
+ document.addEventListener('click',e=>{if(menu.open&&(!menu.contains(e.target)||e.target.closest('a')))menu.open=false});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}});
+}
+return {lastDay,paused,updatedFrom,iso,today,add,monthEnd,priorMonth,completeMonth,cap,bounds,incomplete,preliminaryStart,preliminaryCutoff,change,summaryChange,updateLabel,updated,fmt,draw,plot,picker,range,lines,columns,months,key,download};
 })();
