@@ -21,7 +21,7 @@ The date lists and the tick-one-or-more lists on the source pages are `range` an
 
 Every page has the same four tabs: Home, Data (a menu of the data pages, grouped by topic), Sources and About. A new data page needs a link in that menu on every page.
 
-`sources.html` holds the owner's descriptions of the sources, which AI corrected and turned into bullet points at the owner's request. They are marked "Written by me, edited with AI". The notes with the same mark beside the charts repeat some of those bullets: when a bullet changes, change the matching notes too. Do not add new claims under that mark without the owner's approval. "Placeholder" marks text the owner has not written yet.
+`sources.html` holds the owner's descriptions of the sources, corrected and turned into bullet points by AI at the owner's request. CSIS and FinCEN are marked "Written by AI" because AI drafted them. The notes beside the charts repeat some of those bullets: when a bullet changes, change the matching notes too. Do not add new claims to the owner's notes without approval. "Placeholder" marks text the owner has not written yet.
 
 If a source fails, the last good data stays up and the page shows a warning. If a source's secret is missing, its pages say "Not updating yet" with the date the data stops. That note goes away by itself after the first update that works.
 
