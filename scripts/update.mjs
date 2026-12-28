@@ -2,6 +2,7 @@
 // If a source fails, the last good file is kept and the page shows a warning.
 import {readFile,writeFile,mkdir,readdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
+import {updateSecOther} from './sec-other.mjs';
 const root=fileURLToPath(new URL('../site/',import.meta.url));
 const FIRST_YEAR=2022,sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const load=async f=>{try{return JSON.parse(await readFile(root+f,'utf8'))}catch{return null}};
@@ -126,6 +127,8 @@ await mkdir(root+'api/radar',{recursive:true});
 await mkdir(root+'api/owid',{recursive:true});
 await refresh('Comparitech','api/ransomware.json',getRansomware);
 await refresh('SEC EDGAR','api/sec-incidents.json',getSec);
+const secRow=f=>({company:f.company,date:f.date,form:'8-K',sector:secSector(f.sic),us:f.state?usStates.has(f.state):null,accession:f.id,url:'https://www.sec.gov/Archives/edgar/data/'+f.cik+'/'+f.id.replaceAll('-','')+'/'+f.id+'-index.htm'});
+await refresh('SEC Other Events','api/sec-other.json',async()=>updateSecOther(await load('api/sec-other.json'),secRow));
 for(const [name,slug] of Object.entries(OWID))await refresh('Our World in Data '+name,'api/owid/'+name+'.json',()=>getOwid(slug),(d,o)=>{if(o&&d.monthly.length<o.monthly.length)throw Error('fewer months than before; not saved')});
 
 // Cloudflare shows the key next to a test command that contains it. If the whole command was saved, use only the key inside it.
