@@ -1,29 +1,24 @@
+// The Reported ransomware page (Comparitech). The SEC page has its own script, sec.js.
 (()=>{
-const $=id=>document.getElementById(id),sec=document.body.dataset.source==='sec',kind=sec?'sec':'ransomware';
-let data,chart=[],live=false,chartPartial=()=>false,chartStatus=()=>'';const fmt=n=>n.toLocaleString('en-US');
+const $=id=>document.getElementById(id);
+let data,chart=[],status=()=>'';const fmt=n=>n.toLocaleString('en-US');
 const dates=Monitor.range({from:'sourceFrom',to:'sourceThrough',history:'sourceHistory'},()=>render());
-const sectors=sec?Monitor.picker('sector',{all:'All industries'},()=>render()):null,forms=sec?Monitor.picker('form',{all:'All filing types',chosen:['Original 8-K']},()=>render()):null,separate=sec?Monitor.lines({sector:sectors,form:forms},()=>render()):()=>null;let series=[];const formName=f=>f==='8-K'?'Original 8-K':'Amendment ('+f+')';
 const elem=(tag,val)=>{const e=document.createElement(tag);if(val!==undefined)e.textContent=val;return e};
-const period=(s,g)=>{if(g==='year')return s.slice(0,4);if(g==='quarter')return s.slice(0,4)+' Q'+Math.ceil(Number(s.slice(5,7))/3);if(g==='week'){const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10)}return g==='day'?s:s.slice(0,7)};
-function show(d,isLive){data=d;live=isLive;Monitor.updated(d.generated?.length===7?d.generated+'-01':d.generated,d.warning||(!isLive?'Using saved snapshot.':''));if(sec){sectors.fill([...new Set(d.rows.map(r=>r.sector||'Unknown'))].sort());forms.fill([...new Set(d.rows.map(r=>formName(r.form)))].sort().reverse());$('scope').options[1].disabled=!d.rows.some(r=>r.us===true);if($('scope').selectedOptions[0]?.disabled)$('scope').value='all'}
-dates.fill(sec?Monitor.months(d.start,d.through):d.monthly.map(r=>r.period));
-$('sourceState').textContent=(isLive?'Source refreshed · ':'Verified historical snapshot · ')+(sec?'Coverage through '+d.through+' · '+d.source+(isLive?'':' · 26 amendments in the full snapshot (not included in chart)'): 'Published '+String(d.generated).slice(0,10)+' · Comparitech');
+const period=(s,g)=>g==='year'?s.slice(0,4):g==='quarter'?s.slice(0,4)+' Q'+Math.ceil(Number(s.slice(5,7))/3):s.slice(0,7);
+function show(d,isLive){data=d;Monitor.updated(d.generated,d.warning||(!isLive?'Using saved snapshot.':''));
+dates.fill(d.monthly.map(r=>r.period));
+$('sourceState').textContent=(isLive?'Source refreshed · ':'Verified historical snapshot · ')+'Published '+String(d.generated).slice(0,10)+' · Comparitech';
 $('sourceData').hidden=false;render()}
-function render(){if(!data)return;const g=$('group').value,first=sec?data.start:data.monthly[0].period+'-01',final=sec?data.through:Monitor.monthEnd(data.monthly.at(-1).period),start=dates.from===first.slice(0,7)?first:dates.from+'-01',end=dates.to===final.slice(0,7)?final:Monitor.monthEnd(dates.to);
-const coverageEnd=sec?[Monitor.cap(data.through),end].sort()[0]:[Monitor.cap(data.generated.slice(0,10)),end].sort()[0];const prelimStart=sec?null:Monitor.preliminaryStart(data.monthly.at(-1).period);const statusFor=k=>{const incomplete=Monitor.incomplete(k,g,start,coverageEnd),preliminary=!sec&&Monitor.bounds(k,g)[1]>=prelimStart;return [preliminary?'preliminary':'',incomplete?'incomplete':''].filter(Boolean).join('; ')};const partial=k=>!!statusFor(k);chartPartial=partial;chartStatus=statusFor;const totals=new Map();let filtered=[];
-if(sec){filtered=data.rows.filter(r=>forms.has(formName(r.form))&&r.date>=start&&r.date<=end&&($('scope').value==='all'||r.us===true)&&sectors.has(r.sector||'Unknown'));
-let d=new Date(start+'T00:00:00Z'),last=new Date(end+'T00:00:00Z');while(d<=last){totals.set(period(d.toISOString().slice(0,10),g),0);if(g==='day'||g==='week')d.setUTCDate(d.getUTCDate()+1);else{d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+1)}}
-for(const r of filtered){const k=period(r.date,g);totals.set(k,(totals.get(k)||0)+1)}
-$('filingRows').replaceChildren(...filtered.sort((a,b)=>b.date.localeCompare(a.date)).map(r=>{const tr=elem('tr');tr.append(elem('td',r.date));const td=elem('td');if(r.url){const a=elem('a',r.company);a.href=r.url;a.target='_blank';a.rel='noopener';td.append(a)}else td.textContent=r.company;tr.append(td,elem('td',r.sector||'Unknown'),elem('td',r.form));return tr}));
-}else for(const r of data.monthly){if(r.period>=start.slice(0,7)&&r.period<=end.slice(0,7)){const k=period(r.period,g);totals.set(k,(totals.get(k)||0)+r.incident_count)}}
-chart=[...totals.entries()].sort((a,b)=>a[0].localeCompare(b[0]));$('sourceTotal').textContent=fmt(chart.reduce((a,r)=>a+r[1],0));$('sourceUnit').textContent=sec?'Disclosures, not unique attacks':'Reported incidents';$('sourceLatest').textContent=chart.filter(r=>!partial(r[0])).length?fmt(chart.filter(r=>!partial(r[0])).at(-1)[1]):'—';$('sourceLatestDate').textContent=chart.filter(r=>!partial(r[0])).at(-1)?.[0]||'No complete non-preliminary period';$('sourceAll').textContent=fmt(sec?data.rows.filter(r=>r.form==='8-K').length:data.primary);$('sourceCoverage').textContent=(sec?data.start:data.monthly[0].period)+' to '+(sec?data.through:data.monthly.at(-1).period);
-const by=separate();$('sourceChartType').parentElement.hidden=!!by;
-series=by?by.list.map(name=>{const n=new Map(chart.map(r=>[r[0],0]));for(const r of filtered)if((by===sectors?r.sector||'Unknown':formName(r.form))===name){const k=period(r.date,g);n.set(k,n.get(k)+1)}return {name,color:by.color(name),values:[...n.values()]}}):[];
-if(sec){Monitor.key($('linesKey'),series);Monitor.columns($('sourceRows').parentElement.querySelector('thead tr'),series)}
-if(by)Monitor.plot($('sourceChart'),chart.map(r=>r[0]),series,{status:i=>statusFor(chart[i][0])});else Monitor.draw($('sourceChart'),chart,$('sourceChartType').value,partial,statusFor);
-$('sourceRows').replaceChildren(...chart.map(([k,v],i)=>{const tr=elem('tr');tr.append(elem('td',k+(statusFor(k)?' ('+statusFor(k)+')':'')),elem('td',fmt(v)),...series.map(s=>elem('td',fmt(s.values[i]))));return tr}).reverse());
+function render(){if(!data)return;const g=$('group').value,start=dates.from+'-01',end=Monitor.monthEnd(dates.to);
+const coverageEnd=[Monitor.cap(data.generated.slice(0,10)),end].sort()[0],prelimStart=Monitor.preliminaryStart(data.monthly.at(-1).period);
+status=k=>[Monitor.bounds(k,g)[1]>=prelimStart?'preliminary':'',Monitor.incomplete(k,g,start,coverageEnd)?'incomplete':''].filter(Boolean).join('; ');
+const totals=new Map();for(const r of data.monthly)if(r.period>=dates.from&&r.period<=dates.to){const k=period(r.period,g);totals.set(k,(totals.get(k)||0)+r.incident_count)}
+chart=[...totals].sort((a,b)=>a[0].localeCompare(b[0]));const done=chart.filter(r=>!status(r[0])).at(-1);
+$('sourceTotal').textContent=fmt(chart.reduce((a,r)=>a+r[1],0));$('sourceUnit').textContent='Reported incidents';$('sourceLatest').textContent=done?fmt(done[1]):'—';$('sourceLatestDate').textContent=done?.[0]||'No complete non-preliminary period';$('sourceAll').textContent=fmt(data.primary);$('sourceCoverage').textContent=data.monthly[0].period+' to '+data.monthly.at(-1).period;
+Monitor.draw($('sourceChart'),chart,$('sourceChartType').value,k=>!!status(k),status);
+$('sourceRows').replaceChildren(...chart.map(([k,v])=>{const tr=elem('tr');tr.append(elem('td',k+(status(k)?' ('+status(k)+')':'')),elem('td',fmt(v)));return tr}).reverse());
 }
-for(const id of ['group','scope','sourceChartType'])$(id)?.addEventListener('change',render);
-$('sourceExport').addEventListener('click',()=>Monitor.download(kind+'-counts.csv',[['period','count','status',...(sec?['industry','filing_type']:[]),...series.map(s=>s.name)],...chart.map((r,i)=>[...r,chartStatus(r[0])||'complete',...(sec?[sectors.text,forms.text]:[]),...series.map(s=>s.values[i])])]));
-(async()=>{try{const r=await fetch(kind+'-snapshot.json');if(!r.ok)throw Error();show(await r.json(),false)}catch{$('sourceState').textContent='No verified snapshot is available.'}try{const r=await fetch('api/'+(sec?'sec-incidents':'ransomware')+'.json',{signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error();const d=await r.json();if(!(sec?Array.isArray(d.rows)&&d.rows.length>=58:Array.isArray(d.monthly)&&d.monthly.length>=108))throw Error();show(d,!d.snapshot)}catch{if(data){$('sourceState').textContent+=' · Live refresh unavailable; displaying saved data.';Monitor.updated(data.generated?.length===7?data.generated+'-01':data.generated,'Live refresh failed; using saved data.')}else Monitor.updated(null,'No verified data available.')}})();
+for(const id of ['group','sourceChartType'])$(id).addEventListener('change',render);
+$('sourceExport').addEventListener('click',()=>Monitor.download('ransomware-counts.csv',[['period','count','status'],...chart.map(r=>[...r,status(r[0])||'complete'])]));
+(async()=>{try{const r=await fetch('ransomware-snapshot.json');if(!r.ok)throw Error();show(await r.json(),false)}catch{$('sourceState').textContent='No verified snapshot is available.'}try{const r=await fetch('api/ransomware.json',{signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error();const d=await r.json();if(!Array.isArray(d.monthly)||d.monthly.length<108)throw Error();show(d,!d.snapshot)}catch{if(data){$('sourceState').textContent+=' · Live refresh unavailable; displaying saved data.';Monitor.updated(data.generated,'Live refresh failed; using saved data.')}else Monitor.updated(null,'No verified data available.')}})();
 })();
