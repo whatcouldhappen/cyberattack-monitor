@@ -128,10 +128,10 @@ function chartWords(){
 function headline(){
  const c=counts[view==='home'?'all':view];
  if(view==='all')return 'Compare sources';
- if(view==='financial')return c.umd&&c.claims?`Financial sector: ${fmt(c.umd.now)} attacks in media reports and ${fmt(c.claims.now)} unproven ransomware claims ${inPeriod()}`:'Financial sector attacks';
+ if(view==='financial')return c.umd&&c.claims?`Financial sector: ${fmt(c.umd.now)} attacks reported by the media and ${fmt(c.claims.now)} unproven ransomware claims ${inPeriod()}`:'Financial sector attacks';
  if(!c.umd||!c.hhs)return 'US cyberattack counts';
  const join=!tooFew(c.umd)&&!tooFew(c.hhs)&&percent(c.umd)*percent(c.hhs)<0?', but':' and';
- return `Attacks in media reports ${direction(c.umd)} in ${year}${join} healthcare hacking breaches ${direction(c.hhs)}`;
+ return `Media reports of attacks ${direction(c.umd)} in ${year}${join} healthcare hacking breaches ${direction(c.hhs)}`;
 }
 function render(){
  const c=counts[view],fin=view==='financial';
