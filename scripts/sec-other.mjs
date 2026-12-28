@@ -2,7 +2,7 @@
 // The SEC does not label these, so this searches the wording and then reads each filing it finds.
 // Each attack counts once: updates, lawsuits and settlements about an earlier attack are left out.
 // Filings up to the "checked" date in site/api/sec-other.json were read one by one. Later ones are added by the rule below and marked auto:true.
-// To confirm one, remove its auto mark. To drop one, move its accession number to left_out.
+// To confirm one, remove its auto mark and give it a kind. To drop one, move its accession number to left_out.
 const UA={'User-Agent':'US Cyberattack Monitor research (https://cyberattacks.thetesseraworks.org)'};
 const PHRASES=['cybersecurity incident','cyber incident','cyberattack','cyber attack','ransomware','security incident','data breach','unauthorized access','unauthorized third party','unauthorized actor','unauthorized party','unauthorized activity','threat actor','suspicious activity','cybersecurity event','information security event'];
 const EVENT='(?:cyber-?\\s?(?:security )?(?:incident|attack|event)s?|cyberattacks?|ransomware|(?:data |information )?security (?:incident|event)s?|unauthori[sz]ed (?:third[- ]party )?(?:access|activity|third|actor|part(?:y|ies))|suspicious activity|anomalous (?:login )?activity|threat actor)';
