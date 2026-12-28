@@ -172,7 +172,7 @@ function csisTile(){
  if(!csis||csis.through<year+'-'+String(lastMonth).padStart(2,'0'))return null;
  return counted(tally(csis.entries.map(r=>[r.period,1])),'CSIS');
 }
-// Cloudflare gives a share, not a count. This is the view its page opens on: worldwide network attacks, by week.
+// Cloudflare gives a share, not a count. This is the view its page opens on: US network attacks, by week.
 function radarTile(){
  if(!radar)return null;
  const done=radar.timestamps.map((t,i)=>[t,Number(radar.industries['Financial Services'][i])]).filter(([t])=>Date.parse(t)+7*864e5<=Date.parse(radar.requestEnd));
@@ -211,7 +211,7 @@ function renderTiles(){
    ['Harmful code packages','Harmful npm packages listed on GitHub','flaws.html#npm',counted(w.npm,'GitHub, via Our World in Data')]]],
   // The owner wants this one last: it is background, not a main source.
   ['Background',[
-   ['Global Attack Traffic by Industry','Sector share of total attack traffic at Cloudflare','activity.html',radarTile(),['See also: worldwide attack counts','activity.html#totals']]]]
+   ['Attack Traffic by Industry','Sector share of total attack traffic at Cloudflare','activity.html',radarTile(),['See also: worldwide attack counts','activity.html#totals']]]]
  ];
  $('tileGroups').removeAttribute('role');
  // A tile is one big link. With an extra link, the headline's link is stretched over the tile instead (see home.css).
@@ -221,7 +221,7 @@ function renderTiles(){
 }
 async function start(){
  const optional=(file,valid,keep)=>fetch(file,{signal:AbortSignal.timeout(25000)}).then(r=>r.ok?r.json():null).then(d=>{if(d&&valid(d))keep(d)}).catch(e=>console.error(file,e));
- const home=view==='home',tileFiles=!home?[]:[optional('csis-snapshot.json',validCsis,d=>csis=d),optional('api/radar/world-3-90-1w-share.json',validRadar,d=>radar=d),optional('fincen.json',validFincen,d=>fincen=d),optional('credit-unions.json',validCreditUnions,d=>creditUnions=d)];
+ const home=view==='home',tileFiles=!home?[]:[optional('csis-snapshot.json',validCsis,d=>csis=d),optional('api/radar/us-3-90-1w-share.json',validRadar,d=>radar=d),optional('fincen.json',validFincen,d=>fincen=d),optional('credit-unions.json',validCreditUnions,d=>creditUnions=d)];
  await Promise.all(Object.entries(SOURCES).map(async([key,s])=>{
   try{const r=await fetch(s.file,{signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(!s.valid(d))throw Error('unexpected format');data[key]=d}
   catch(e){console.error(s.file,e)}
