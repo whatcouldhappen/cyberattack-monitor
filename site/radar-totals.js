@@ -1,4 +1,4 @@
-// "Actual counts, worldwide" chart on the Attack Traffic by Industry page. Reads radar-totals.json, which is copied by hand from Cloudflare's reports.
+// "Actual counts, worldwide" chart on the Global Attack Traffic by Industry page. Reads radar-totals.json, which is copied by hand from Cloudflare's reports.
 (async()=>{
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',NAMES=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const month=p=>+p.start.slice(5),year=p=>p.start.slice(0,4),span=p=>NAMES[month(p)-1]+'–'+NAMES[month(p)+p.months-2];
