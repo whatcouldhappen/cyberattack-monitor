@@ -196,7 +196,7 @@ function renderTiles(){
  const groups=[
   ['Attacks',[
    ['Media Reports','Sourced media reports from UofM','documented.html',counted(c.umd,'Univ. of Maryland')],
-   ['Network Share','Sector share of total attacks at Cloudflare','activity.html',radarTile()],
+   ['Network Share','Sector share of total attack traffic at Cloudflare','activity.html',radarTile()],
    ['Significant Damage','Public company reports to the SEC.','sec.html',counted(c.sec,'SEC')],
    ['Tracked by CSIS','Attacks on government, high tech, or losses > than $1 million.','csis.html',csisTile()]]],
   ['Ransomware',[
