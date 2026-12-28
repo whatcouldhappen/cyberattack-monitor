@@ -196,7 +196,6 @@ function renderTiles(){
  const groups=[
   ['Attacks',[
    ['Media Reports','Sourced media reports from UofM','documented.html',counted(c.umd,'Univ. of Maryland')],
-   ['Network Share','Sector share of total attack traffic at Cloudflare','activity.html',radarTile()],
    ['Significant Damage','Public company reports to the SEC.','sec.html',counted(c.sec,'SEC')],
    ['Tracked by CSIS','Attacks on government, high tech, or losses > than $1 million.','csis.html',csisTile()]]],
   ['Ransomware',[
@@ -209,10 +208,16 @@ function renderTiles(){
   ['Warning signs (worldwide, not attacks)',[
    ['Security Flaws Exploited','Security flaws known to be used in exploits','flaws.html#exploited',counted(w.exploited,'CISA, via Our World in Data')],
    ['New Known Flaws','Newly cataloged security flaws, used and unused','flaws.html#published',counted(w.published,'CVE list, via Our World in Data')],
-   ['Harmful code packages','Harmful npm packages listed on GitHub','flaws.html#npm',counted(w.npm,'GitHub, via Our World in Data')]]]
+   ['Harmful code packages','Harmful npm packages listed on GitHub','flaws.html#npm',counted(w.npm,'GitHub, via Our World in Data')]]],
+  // The owner wants this one last: it is background, not a main source.
+  ['Network traffic',[
+   ['Network Share','Sector share of total attack traffic at Cloudflare','activity.html',radarTile(),['See also: worldwide attack counts','activity.html#totals']]]]
  ];
  $('tileGroups').removeAttribute('role');
- $('tileGroups').innerHTML=groups.map(([name,tiles])=>`<h3>${name}</h3><div class="tiles" style="--n:${tiles.length}">`+tiles.map(([title,text,href,t])=>`<a class="tile" href="${href}"><b>${esc(title)}</b><small>${esc(text)}</small>`+(t?`${t.warn?`<small class="warn">${esc(t.warn)}</small>`:''}<strong>${t.number}</strong><small>${t.when}</small><span class="chg">${t.change}</span>${t.line||'<small class="noline">Too few years for a trend line</small>'}<small class="from">${t.source}</small>`:'<small class="warn">Data unavailable right now.</small>')+'</a>').join('')+'</div>').join('');
+ // A tile is one big link. With an extra link, the headline's link is stretched over the tile instead (see home.css).
+ const body=(text,t)=>`<small>${esc(text)}</small>`+(t?`${t.warn?`<small class="warn">${esc(t.warn)}</small>`:''}<strong>${t.number}</strong><small>${t.when}</small><span class="chg">${t.change}</span>${t.line||'<small class="noline">Too few years for a trend line</small>'}<small class="from">${t.source}</small>`:'<small class="warn">Data unavailable right now.</small>');
+ const tile=([title,text,href,t,also])=>also?`<div class="tile"><a class="whole" href="${href}"><b>${esc(title)}</b></a>${body(text,t)}<a class="also" href="${also[1]}">${esc(also[0])}</a></div>`:`<a class="tile" href="${href}"><b>${esc(title)}</b>${body(text,t)}</a>`;
+ $('tileGroups').innerHTML=groups.map(([name,tiles])=>`<h3>${name}</h3><div class="tiles" style="--n:${tiles.length>1?tiles.length:3}">${tiles.map(tile).join('')}</div>`).join('');
 }
 async function start(){
  const optional=(file,valid,keep)=>fetch(file,{signal:AbortSignal.timeout(25000)}).then(r=>r.ok?r.json():null).then(d=>{if(d&&valid(d))keep(d)}).catch(e=>console.error(file,e));

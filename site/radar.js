@@ -70,4 +70,7 @@ async function loadRadar(){
 async function loadRanks(){if(!$('radarRanks'))return;try{const res=await fetch('radar-reports.json');const a=await res.json();for(const r of a){let row=document.createElement('div');row.className='rank-row';let link=document.createElement('a');link.href=r.url;link.target='_blank';link.rel='noopener';link.textContent=r.period;if(r.note)link.title=r.note;let bar=document.createElement('div');bar.className='rank-bar';let fill=document.createElement('div');fill.style.width=(11-r.rank)*10+'%';bar.append(fill);let strong=document.createElement('strong');strong.textContent='#'+r.rank;row.append(link,bar,strong);$('radarRanks').append(row)}}catch(e){$('radarRanks').textContent='Rankings could not be loaded.'}}
 for(const id of CHOICES)$(id).addEventListener('change',loadRadar);
 $('radarShow').addEventListener('change',render);
-loadRanks();loadViews().then(loadRadar);
+loadRanks();loadViews().then(loadRadar).then(()=>{
+ // The chart above pushes the page down once it loads, so go again to the section named in the address.
+ if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
+});
