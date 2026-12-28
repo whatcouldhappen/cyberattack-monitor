@@ -70,6 +70,7 @@ footer{background:var(--navy);color:#c2d3e4;font-size:14px;padding-block:20px}
 .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
 .tile .from{margin-top:8px;padding-top:7px;border-top:1px solid var(--line)}
 @media(max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{padding:12px 12px 10px}.tile strong{font-size:27px}.tile b{font-size:16px}.tile:last-child:nth-child(odd){grid-column:1/-1}}
+.tile .whole{text-decoration:none}.tile:has(.whole){position:relative}.tile .whole::after{content:"";position:absolute;inset:0;border-radius:8px}.tile .also{position:relative;align-self:flex-start;font-size:14px;margin-top:4px;padding:4px 0}.tile:has(.also:hover) b{text-decoration:none}
 .tile .noline{height:70px;padding-top:12px}
 /* Latest report box */
 .latest{padding-block:20px}.latest h2{font-size:20px}.latest p{max-width:85ch}
