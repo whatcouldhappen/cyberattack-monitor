@@ -11,6 +11,7 @@ The **Update and publish** job (Actions tab) runs every morning.
 | Our World in Data (three Security Flaws charts) | Checked daily; new data about monthly | No |
 | Cloudflare Radar | Daily | `CLOUDFLARE_RADAR_TOKEN` |
 | Ransomware.live | Weekly | `RANSOMWARE_LIVE_API_KEY` |
+| Cloudflare worldwide totals (typed into `activity.html`, “Actual counts, worldwide”) | By hand, when Cloudflare posts a quarterly DDoS report | No |
 | University of Maryland, HHS, CSIS | By hand | No |
 | NCUA credit union totals (`credit-unions.json`) | By hand, once a year | No |
 | FinCEN bank and credit union reports (`fincen.json`) | By hand, when FinCEN posts a new year | No |

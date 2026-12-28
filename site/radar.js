@@ -15,7 +15,7 @@ function render(){
  if(!share)return;
  const all=$('radarShow').value==='total',source=all?total:share;
  document.querySelector('#radarIndustry').parentElement.hidden=all;
- $('radarChartTitle').textContent=all?'Overall attack volume over time':'Industry share over time';
+ $('radarChartTitle').textContent=all?'Overall attack volume over time':'Share of attack traffic by industry';
  $('radarExport').disabled=!source;
  if(!source){$('radarFigures').replaceChildren();$('radarHead').replaceChildren();$('radarRows').replaceChildren();$('radarKey').replaceChildren();$('radarUnit').textContent='';$('radarChart').textContent='Overall volume is unavailable for these choices. Industry shares remain available.';return}
  Monitor.updatedFrom(source,source.lastUpdated||source.fetchedAt);
@@ -27,14 +27,14 @@ function render(){
  $('radarFigures').replaceChildren(...series.map(s=>{
   const a=document.createElement('article'),[p,l]=finished.length===2?finished.map(i=>s.values[i]):[null,s.values[finished[0]]??null];
   const add=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;a.append(e)};
-  add('span',s.name);add('strong',l===null?'—':fmt(l)+unit);
+  add('span',s.name);add('strong',l===null?'—':fmt(l)+unit);add('small',all?'Relative volume (peak = 100)':'of all attack traffic');
   add('small',finished.length?'Latest complete '+word+(span===7?', starting ':', ')+shown[finished.at(-1)]:'No complete '+word+' in these dates');
   if(p!==null&&l!==null)add('small',fmt(p)+unit+' the '+word+' before ('+(Math.abs(l-p)<.005?'0':(l>p?'+':'')+fmt(l-p))+' points)');
   return a;
  }));
  Monitor.key($('radarKey'),series);
  Monitor.plot($('radarChart'),shown,series,{status:i=>done[i]?'':'incomplete',unit});
- $('radarHead').replaceChildren();cell($('radarHead'),'Period start (UTC)','th');for(const s of series)cell($('radarHead'),s.name+(all?' (peak = 100)':' (%)'),'th');
+ $('radarHead').replaceChildren();cell($('radarHead'),'Period start (UTC)','th');for(const s of series)cell($('radarHead'),s.name+(all?' (peak = 100)':' (% of attack traffic)'),'th');
  view=[['Period start (UTC)',...series.map(s=>s.name+(all?' (volume index, peak = 100)':' (share of attack traffic, %)')),'status'],...shown.map((d,i)=>[d,...series.map(s=>s.values[i]),done[i]?'complete':'incomplete'])];
  $('radarRows').replaceChildren(...shown.map((d,i)=>{const tr=document.createElement('tr');cell(tr,d+(done[i]?'':' (incomplete)'));for(const s of series)cell(tr,fmt(s.values[i]??NaN));return tr}).reverse());
 }
