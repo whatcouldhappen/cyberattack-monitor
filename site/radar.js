@@ -64,6 +64,8 @@ async function loadRadar(){
   industries.fill(names);if(!industries.list.length){industries.set([names.includes('Financial Services')?'Financial Services':names[0]])}
   dates.fill(s.timestamps.map(d=>d.slice(0,10)));
   state('Cloudflare Radar data loaded',s.scope==='us'?'Attacks on Cloudflare customers with a US billing address.':'Attacks on Cloudflare customers worldwide.');
+  // The page is named for its opening view, US attacks. Say so when a visitor picks Worldwide instead.
+  const name=(s.scope==='us'?'US':'Worldwide')+' Attack Traffic by Industry';document.querySelector('h1').textContent=name;document.title=name+' | US Cyberattack Monitor';
   $('radarSnapshot').textContent='Source: Cloudflare Radar, data through '+Monitor.lastDay(s);$('radarLive').hidden=false;render();
  }catch(e){if(id!==pending)return;Monitor.updated(null,'Radar data unavailable.');state('View not available',e.message)}
 }
