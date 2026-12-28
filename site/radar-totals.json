@@ -1,0 +1,11 @@
+{
+ "note": "Network-layer DDoS attacks Cloudflare blocked worldwide, in millions, copied by hand from its reports. months = length of the period. worked_out = how we got a figure Cloudflare did not publish.",
+ "periods": [
+  {"start": "2025-01", "months": 3, "millions": 16.8, "url": "https://blog.cloudflare.com/ddos-threat-report-for-2025-q1"},
+  {"start": "2025-04", "months": 3, "millions": 3.2, "url": "https://blog.cloudflare.com/ddos-threat-report-for-2025-q2/"},
+  {"start": "2025-07", "months": 3, "millions": 5.9, "url": "https://blog.cloudflare.com/ddos-threat-report-2025-q3/"},
+  {"start": "2025-10", "months": 3, "millions": 8.5, "url": "https://blog.cloudflare.com/ddos-threat-report-2025-q4/", "worked_out": "2025 total of 34.4 million minus the other three quarters"},
+  {"start": "2026-01", "months": 6, "millions": 23.2, "url": "https://blog.cloudflare.com/ddos-threat-report-2026-h1/"},
+  {"start": "2026-07", "months": 3, "millions": 18.2, "url": "https://blog.cloudflare.com/ddos-threat-report-2026-q3"}
+ ]
+}
