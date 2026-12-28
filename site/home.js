@@ -178,7 +178,7 @@ function radarTile(){
  const done=radar.timestamps.map((t,i)=>[t,Number(radar.industries['Financial Services'][i])]).filter(([t])=>Date.parse(t)+7*864e5<=Date.parse(radar.requestEnd));
  if(done.length<2||!done.every(r=>Number.isFinite(r[1])))return null;
  const [a,b]=done.slice(-2).map(r=>r[1].toFixed(1)),day=t=>MONTHS[+t.slice(5,7)-1].slice(0,3)+' '+(+t.slice(8,10));
- return {source:'Cloudflare',warn:M.paused(radar),number:b+'%',when:'Financial Services, week of '+day(done.at(-1)[0]),change:a===b?'Same as the week before':(+b>+a?'▲ Up':'▼ Down')+' from '+a+'% the week before',line:spark(done.map(r=>r[1]),day(done[0][0]),day(done.at(-1)[0]))};
+ return {source:'Cloudflare',warn:M.paused(radar),number:b+'%',when:'of attack traffic was aimed at Financial Services, week of '+day(done.at(-1)[0]),change:a===b?'Same as the week before':(+b>+a?'▲ Up':'▼ Down')+' from '+a+'% the week before',line:spark(done.map(r=>r[1]),day(done[0][0]),day(done.at(-1)[0]))};
 }
 function creditUnionTile(){
  if(!creditUnions)return null;
