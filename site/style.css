@@ -26,6 +26,7 @@ header p{color:#c2d3e4;margin:0;font-size:17px;max-width:none;text-wrap:balance}
 .menu b{display:block;font-size:14px;color:var(--mut);padding-bottom:4px;border-bottom:1px solid var(--line)}
 .menu a{display:block;font-size:16px;line-height:1.3;padding:9px 0}.menu a:hover{text-decoration:underline}.menu a[aria-current]{color:var(--ink)}
 .menu small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+@media(max-width:480px){.cyber-nav .tabs{gap:0;justify-content:space-between}.tabs>a,.tabs summary{font-size:16px}}
 @media(max-width:760px){.menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 22px;max-height:calc(100vh - 60px);overflow-y:auto}}
 /* The site owner's descriptions, and gaps still to be written */
 .own,.source p,.source ul{color:var(--ink);max-width:70ch}.own{margin:10px 0 16px}.own>b,.mark{color:#a3410f}.own ul,.source ul{margin:6px 0 8px;padding-left:20px}.own li{margin-bottom:4px}.source .mark{color:#a3410f;font-weight:600;font-size:15px}
@@ -103,3 +104,10 @@ details{border-top:1px solid var(--line);margin-top:18px}summary{cursor:pointer;
 .choices button{width:100%;margin-bottom:4px}
 .key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px}.key span::before{content:"";display:inline-block;width:18px;height:3px;background:var(--k);margin-right:7px;vertical-align:middle}
 @media(max-width:760px){.controls>.field:nth-child(even) .choices{left:auto;right:0}}
+/* Monthly reports */
+.report p,.report li{color:var(--ink);max-width:70ch}.report .lead{font-size:20px;font-weight:600;line-height:1.4}.report .mark{font-weight:600}
+.report h2{margin-bottom:10px}.report .lead~h2{margin-top:26px}.report h3{margin-bottom:4px}
+.glance{max-width:860px;margin:10px 0 18px}.glance th{position:static}.glance td{vertical-align:top}.glance td:first-child{white-space:normal}.glance small{display:block;font-size:14px;color:var(--mut);line-height:1.35}
+.reports{list-style:none;padding:0;margin:0}.reports li{border-top:1px solid var(--line);padding:16px 0;margin:0}.reports li:first-child{border:0;padding-top:0}
+/* On phones each source in the summary table gets its name on one line and its numbers below */
+@media(max-width:760px){.glance.wide thead{display:none}.glance.wide tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}.glance.wide td{padding:0;border:0}.glance.wide td:first-child{grid-column:1/-1}}

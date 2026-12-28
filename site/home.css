@@ -51,6 +51,7 @@ footer{background:var(--navy);color:#c2d3e4;font-size:14px;padding-block:20px}
 .menu b{display:block;font-size:14px;color:var(--mut);padding-bottom:4px;border-bottom:1px solid var(--line)}
 .menu a{display:block;font-size:16px;line-height:1.3;padding:9px 0}.menu a:hover{text-decoration:underline}.menu a[aria-current]{color:var(--ink)}
 .menu small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+@media(max-width:480px){.cyber-nav .tabs{gap:0;justify-content:space-between}.tabs>a,.tabs summary{font-size:16px}}
 @media(max-width:760px){.menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 22px;max-height:calc(100vh - 60px);overflow-y:auto}}
 /* The site owner's descriptions, and gaps still to be written */
 .own,.source p,.source ul{color:var(--ink);max-width:70ch}.own{margin:10px 0 16px}.own>b,.mark{color:#a3410f}.own ul,.source ul{margin:6px 0 8px;padding-left:20px}.own li{margin-bottom:4px}.source .mark{color:#a3410f;font-weight:600;font-size:15px}
@@ -70,3 +71,5 @@ footer{background:var(--navy);color:#c2d3e4;font-size:14px;padding-block:20px}
 .tile .from{margin-top:8px;padding-top:7px;border-top:1px solid var(--line)}
 @media(max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{padding:12px 12px 10px}.tile strong{font-size:27px}.tile b{font-size:16px}.tile:last-child:nth-child(odd){grid-column:1/-1}}
 .tile .noline{height:70px;padding-top:12px}
+/* Latest report box */
+.latest{padding-block:20px}.latest h2{font-size:20px}.latest p{max-width:85ch}
