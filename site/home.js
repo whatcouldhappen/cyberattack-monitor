@@ -210,8 +210,8 @@ function renderTiles(){
    ['New Known Flaws','Newly cataloged security flaws, used and unused','flaws.html#published',counted(w.published,'CVE list, via Our World in Data')],
    ['Harmful code packages','Harmful npm packages listed on GitHub','flaws.html#npm',counted(w.npm,'GitHub, via Our World in Data')]]],
   // The owner wants this one last: it is background, not a main source.
-  ['Network traffic',[
-   ['Network Share','Sector share of total attack traffic at Cloudflare','activity.html',radarTile(),['See also: worldwide attack counts','activity.html#totals']]]]
+  ['Background',[
+   ['Attack Traffic by Industry','Sector share of total attack traffic at Cloudflare','activity.html',radarTile(),['See also: worldwide attack counts','activity.html#totals']]]]
  ];
  $('tileGroups').removeAttribute('role');
  // A tile is one big link. With an extra link, the headline's link is stretched over the tile instead (see home.css).
