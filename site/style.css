@@ -107,7 +107,7 @@ details{border-top:1px solid var(--line);margin-top:18px}summary{cursor:pointer;
 /* Monthly reports */
 .report p,.report li{color:var(--ink);max-width:70ch}.report .lead{font-size:20px;font-weight:600;line-height:1.4}.report .mark{font-weight:600}
 .report h2{margin-bottom:10px}.report .lead~h2{margin-top:26px}.report h3{margin-bottom:4px}
-.glance{max-width:860px;margin:10px 0 18px}.glance th{position:static}.glance td{vertical-align:top}.glance td:first-child{white-space:normal}.glance small{display:block;font-size:14px;color:var(--mut);line-height:1.35}
+.glance{max-width:860px;margin:10px 0 18px}.glance th{position:static}.glance td{vertical-align:top}.glance td:first-child{white-space:normal}
 .reports{list-style:none;padding:0;margin:0}.reports li{border-top:1px solid var(--line);padding:16px 0;margin:0}.reports li:first-child{border:0;padding-top:0}
-/* On phones each source in the summary table gets its name on one line and its numbers below */
-@media(max-width:760px){.glance.wide thead{display:none}.glance.wide tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}.glance.wide td{padding:0;border:0}.glance.wide td:first-child{grid-column:1/-1}}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 24px;max-width:70ch;margin:8px 0 12px;padding:10px 0;border-block:1px solid var(--line)}.figs dt{font-size:14px;color:var(--mut);line-height:1.35}.figs dd{margin:0;font-size:22px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}.figs .note{font-size:14px;font-weight:400;color:var(--mut)}
+@media(max-width:760px){.figs{gap:4px 12px}.figs dd{font-size:19px}.glance th,.glance td{padding:9px 6px}.glance th:first-child,.glance td:first-child{padding-left:0}}
