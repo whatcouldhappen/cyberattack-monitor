@@ -2,6 +2,8 @@
 // maryland-ages.json holds, for each monthly Maryland release, the US count it gave for its newest seven months.
 (()=>{
 const $=id=>document.getElementById(id);
+// The publish job gives this script a new address (?v=...) each time. Use the same label for the data, so a browser never pairs a new script with old data.
+const version=new URL(document.currentScript.src).search;
 const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
 const step=(m,n)=>{const i=+m.slice(0,4)*12+ +m.slice(5)-1+n;return Math.floor(i/12)+'-'+String(i%12+1).padStart(2,'0')};
 const show=(d,o)=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',...o});
@@ -9,7 +11,7 @@ const word=m=>show(m+'-15',{month:'long'});
 const LAST=6,AGES=Array.from({length:LAST+1},(_,n)=>n),MARK=2,MAX=12;
 (async()=>{
  try{
-  const r=await fetch('maryland-ages.json');if(!r.ok)throw Error('HTTP '+r.status);
+  const r=await fetch('maryland-ages.json'+version);if(!r.ok)throw Error('HTTP '+r.status);
   const d=await r.json(),through=Object.keys(d.releases||{}).sort(),newest=through.at(-1);
   if(through.length<4||!/^\d{4}-\d{2}-\d{2}$/.test(d.nextRelease)||!Object.values(d.releases).every(c=>Object.values(c).every(n=>Number.isSafeInteger(n)&&n>=0)))throw Error('unexpected format');
   // A month's count after n months is in the release that runs n months past it.
@@ -37,7 +39,7 @@ const LAST=6,AGES=Array.from({length:LAST+1},(_,n)=>n),MARK=2,MAX=12;
     tr.append(td)});
    return tr}));
   const foot=(title,cell)=>{const tr=make('tr'),th=make('th',title);th.scope='row';tr.append(th,...AGES.map(n=>make('td',n?cell(growth[n]):'',n===MARK?'mark':'')));return tr};
-  $('agesTable').tFoot.replaceChildren(foot('Average increase',g=>'+'+Math.round(100*(g.avg-1))+'%'),foot('Months averaged',g=>String(g.f.length)));
+  ($('agesTable').tFoot||$('agesTable').createTFoot()).replaceChildren(foot('Average increase',g=>'+'+Math.round(100*(g.avg-1))+'%'),foot('Months averaged',g=>String(g.f.length)));
   const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
   const done=rows.filter(m=>count(m,MARK)!==undefined).slice(-2),wait=rows.filter(m=>pending(m,MARK));
   $('agesLead').textContent='Two months later, '+and(done.map(m=>word(m)+' stood at '+count(m,MARK)))+'. The estimates are about '+and(wait.map(m=>Math.round(estimate(m,MARK))+' for '+word(m)))+'.';
