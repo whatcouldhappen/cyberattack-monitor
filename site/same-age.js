@@ -29,8 +29,9 @@ function paint(){
   el('rect',{x:x(i)-wide/2,y:y(r.real),width:wide,height:y(0)-y(r.real),fill:'var(--bar)'});
   el('text',{x:x(i),y:H-9,'text-anchor':'middle'},r.name)});
  for(const [key,color] of [['from','var(--ink)'],['first','var(--s2)']]){
-  // White edges keep the lines readable on the bars. A month with no first count leaves a gap.
-  for(const [stroke,w] of [['#fff',6],[color,2.5]])data.forEach((r,i)=>{const u=data[i-1]?.[key];if(u!==undefined&&r[key]!==undefined)el('line',{x1:x(i-1),y1:y(u),x2:x(i),y2:y(r[key]),stroke,'stroke-width':w,'stroke-linecap':'round'})});
+  // White edges keep the lines readable on the bars. The line is dashed across a month with no first count.
+  const at=data.map((r,i)=>i).filter(i=>data[i][key]!==undefined);
+  for(const [stroke,w] of [['#fff',6],[color,2.5]])at.slice(1).forEach((i,k)=>{const u=at[k];el('line',{x1:x(u),y1:y(data[u][key]),x2:x(i),y2:y(data[i][key]),stroke,'stroke-width':w,...(i-u>1&&w<6?{'stroke-dasharray':'7 6'}:{'stroke-linecap':'round'})})});
   data.forEach((r,i)=>{if(r[key]!==undefined)el('circle',{cx:x(i),cy:y(r[key]),r:4.5,fill:color,stroke:'#fff','stroke-width':2})});
  }
  let at=n-1;
@@ -70,6 +71,8 @@ function paint(){
    const real=count(m,age),total=pending(m,LAST)?estimate(m,LAST):real,first=count(m,0);
    return {name:show(m+'-15',{month:'short'}),long:show(m+'-15',{month:'long',year:'numeric'}),real,age,total:Math.round(total),first,from:first===undefined?undefined:Math.round(growth.slice(1).reduce((v,g)=>v*g.avg,first))};
   }));
+  const lost=rows.filter(m=>count(m,0)===undefined).map(word);
+  if($('agesGap'))$('agesGap').textContent=lost.length?'The dashed lines skip '+lost.join(' and ')+'. We could not open Maryland’s '+lost.join(' or ')+' file, so there is no first count for '+(lost.length>1?'those months':'that month')+'. The bar comes from later files.':'';
   const max=Math.max(...rows.map(m=>count(m,MARK)??(pending(m,MARK)?estimate(m,MARK):0)));
   $('agesTable').tBodies[0].replaceChildren(...rows.map(m=>{
    const tr=make('tr'),th=make('th',show(m+'-15',{month:'short',year:'numeric'}));th.scope='row';tr.append(th);
