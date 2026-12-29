@@ -28,6 +28,7 @@ addEventListener('pointerdown',e=>{if(shown&&!shown.svg.contains(e.target))shown
 function showTip(text,x,y){if(!tip)tip=document.getElementById('tip');if(!tip){tip=document.createElement('div');tip.id='tip';tip.setAttribute('role','status');document.body.append(tip)}tip.textContent=text;tip.hidden=false;const r=tip.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-r.width-8,x+12))+'px';tip.style.top=Math.max(8,y-r.height-12)+'px'}
 function niceStep(max,whole){const raw=max/4,p=10**Math.floor(Math.log10(raw));let s=[1,2,2.5,5,10].map(n=>n*p).find(n=>n>=raw*.9999&&(!whole||Number.isInteger(n)));return s||Math.ceil(raw)}
 const axis=v=>v>=1e6?(v/1e6).toLocaleString('en-US',{maximumFractionDigits:1})+'M':v.toLocaleString('en-US',{maximumFractionDigits:2});
+const hideTip=()=>{if(tip)tip.hidden=true},holdTip=(svg,hide)=>{shown={svg,hide}};
 function plot(target,labels,series,{status=()=>'',unit='',where='All values are in the table on this page.'}={}){
  target.replaceChildren();plots.delete(target);watcher.unobserve(target);
  if(!labels.length||!series.some(s=>s.values.some(Number.isFinite))){target.textContent='No observations.';return}
@@ -137,5 +138,5 @@ if(menu){
  document.addEventListener('click',e=>{if(menu.open&&(!menu.contains(e.target)||e.target.closest('a')))menu.open=false});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}});
 }
-return {lastDay,paused,updatedFrom,iso,today,add,monthEnd,priorMonth,completeMonth,cap,bounds,incomplete,preliminaryStart,preliminaryCutoff,change,summaryChange,updateLabel,updated,fmt,draw,plot,picker,range,lines,columns,months,key,download};
+return {lastDay,paused,updatedFrom,iso,today,add,monthEnd,priorMonth,completeMonth,cap,bounds,incomplete,preliminaryStart,preliminaryCutoff,change,summaryChange,updateLabel,updated,fmt,draw,plot,picker,range,lines,columns,months,key,download,showTip,hideTip,holdTip};
 })();
