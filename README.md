@@ -14,6 +14,7 @@ The **Update and publish** job (Actions tab) runs every morning.
 | Ransomware.live | Weekly | `RANSOMWARE_LIVE_API_KEY` |
 | Cloudflare worldwide totals (chart and table: `radar-totals.json`; the two large figures above them: typed into `activity.html`) | By hand, when Cloudflare posts a quarterly DDoS report | No |
 | University of Maryland, HHS, CSIS | By hand | No |
+| "Compare months at the same age" chart and table on `documented.html` (`maryland-ages.json`: the counts in each monthly University of Maryland release) | By hand, with each release | No |
 | NCUA credit union totals (`credit-unions.json`) | By hand, once a year | No |
 | FinCEN bank and credit union reports (`fincen.json`) | By hand, when FinCEN posts a new year | No |
 
