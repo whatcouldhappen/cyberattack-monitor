@@ -8,7 +8,7 @@ const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefi
 const step=(m,n)=>{const i=+m.slice(0,4)*12+ +m.slice(5)-1+n;return Math.floor(i/12)+'-'+String(i%12+1).padStart(2,'0')};
 const show=(d,o)=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',...o});
 const word=m=>show(m+'-15',{month:'long'});
-const LAST=6,AGES=Array.from({length:LAST+1},(_,n)=>n),MARK=2,MAX=12;
+const LAST=6,AGES=Array.from({length:LAST+1},(_,n)=>n),MAX=12;
 const NS='http://www.w3.org/2000/svg';
 let data;
 function drawChart(d){if(!$('agesChart'))return; // an older saved copy of the page has no place for the chart
@@ -57,7 +57,7 @@ function paint(){
   const rows=months.slice(-MAX);
   const top=make('tr'),second=make('tr'),head=(t,span,cls)=>{const th=make('th',t,cls);th.scope=span>1?'colgroup':'col';if(span>1)th.colSpan=span;else if(span===0)th.rowSpan=2;return th};
   top.append(head('Month',0),head('First count',0),head('Months later',LAST,'over'));
-  second.append(...AGES.slice(1).map(n=>head(String(n),1,n===MARK?'mark':'')));
+  second.append(...AGES.slice(1).map(n=>head(String(n),1)));
   $('agesTable').tHead.replaceChildren(top,second);
   // Average increase from one age to the next, over the months in the table that have both counts.
   const growth=AGES.map(n=>{const f=n?rows.filter(m=>count(m,n-1)&&count(m,n)!==undefined).map(m=>count(m,n)/count(m,n-1)):[];return {f,avg:f.reduce((a,v)=>a+v,0)/f.length}});
@@ -73,21 +73,19 @@ function paint(){
   }));
   const lost=rows.filter(m=>count(m,0)===undefined).map(word);
   if($('agesGap'))$('agesGap').textContent=lost.length?'The dashed lines skip '+lost.join(' and ')+'. We could not open Maryland’s '+lost.join(' or ')+' file, so there is no first count for '+(lost.length>1?'those months':'that month')+'. The bar comes from later files.':'';
-  const max=Math.max(...rows.map(m=>count(m,MARK)??(pending(m,MARK)?estimate(m,MARK):0)));
   $('agesTable').tBodies[0].replaceChildren(...rows.map(m=>{
    const tr=make('tr'),th=make('th',show(m+'-15',{month:'short',year:'numeric'}));th.scope='row';tr.append(th);
    AGES.forEach(n=>{
-    const real=count(m,n),est=real===undefined&&pending(m,n),td=make('td',undefined,(n===MARK?'mark ':'')+(est?'est':''));
+    const real=count(m,n),est=real===undefined&&pending(m,n),td=make('td',undefined,est?'est':'');
     if(real===undefined&&!est){td.textContent='No file';td.classList.add('gap');return tr.append(td)}
     const v=est?estimate(m,n):real;td.append(make('b',String(Math.round(v))));if(est)td.append(' ',make('small','est.'));
-    if(n===MARK){const bar=make('i');bar.style.width=100*v/max+'%';bar.setAttribute('aria-hidden','true');td.append(bar)}
     tr.append(td)});
    return tr}));
-  const foot=(title,cell)=>{const tr=make('tr'),th=make('th',title);th.scope='row';tr.append(th,...AGES.map(n=>make('td',n?cell(growth[n]):'',n===MARK?'mark':'')));return tr};
+  const foot=(title,cell)=>{const tr=make('tr'),th=make('th',title);th.scope='row';tr.append(th,...AGES.map(n=>make('td',n?cell(growth[n]):'')));return tr};
   ($('agesTable').tFoot||$('agesTable').createTFoot()).replaceChildren(foot('Average increase',g=>'+'+Math.round(100*(g.avg-1))+'%'),foot('Months averaged',g=>String(g.f.length)));
   const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
-  const done=rows.filter(m=>count(m,MARK)!==undefined).slice(-2),wait=rows.filter(m=>pending(m,MARK));
-  $('agesLead').textContent='Two months later, '+and(done.map(m=>word(m)+' stood at '+count(m,MARK)))+'. The estimates are about '+and(wait.map(m=>Math.round(estimate(m,MARK))+' for '+word(m)))+'.';
+  const done=rows.filter(m=>count(m,LAST)!==undefined).slice(-2),wait=rows.filter(m=>pending(m,LAST)).slice(-2);
+  $('agesLead').textContent='Six months after the first count, '+and(done.map(m=>word(m)+' stood at '+count(m,LAST)))+'. The estimates are about '+and(wait.map(m=>Math.round(estimate(m,LAST))+' for '+word(m)))+'.';
   const gap=rows.some(m=>AGES.some(n=>!pending(m,n)&&count(m,n)===undefined)),pct=v=>Math.round(100*(v-1))+'%',first=growth[1].f;
   $('agesNotes').replaceChildren(
    make('li','Plain numbers are real: the US total for that month in one of Maryland’s monthly updates. “First count” is from the update where the month first appeared, and “2” under “Months later” means two updates after that.'),
