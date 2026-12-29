@@ -14,28 +14,40 @@ const LAST=6,AGES=Array.from({length:LAST+1},(_,n)=>n),MARK=2,MAX=12;
   if(through.length<4||!/^\d{4}-\d{2}-\d{2}$/.test(d.nextRelease)||!Object.values(d.releases).every(c=>Object.values(c).every(n=>Number.isSafeInteger(n)&&n>=0)))throw Error('unexpected format');
   // A month's count after n months is in the release that runs n months past it.
   const count=(m,n)=>d.releases[step(m,n)]?.[m];
-  // Only the next release has a listed date. Later ones normally come out in the month after the data ends.
-  const due=(m,n,o)=>{const t=step(m,n);return t===step(newest,1)?show(d.nextRelease,{month:o,day:'numeric'}):show(step(t,1)+'-15',{month:o})};
   const months=[];for(let m=through[0];m<=newest;m=step(m,1))months.push(m);
-  const rows=months.slice(-MAX),max=Math.max(...rows.map(m=>count(m,MARK)||0));
+  const rows=months.slice(-MAX);
   const top=make('tr'),second=make('tr'),head=(t,span,cls)=>{const th=make('th',t,cls);th.scope=span>1?'colgroup':'col';if(span>1)th.colSpan=span;else if(span===0)th.rowSpan=2;return th};
   top.append(head('Month',0),head('First count',0),head('Months later',LAST,'over'));
   second.append(...AGES.slice(1).map(n=>head(String(n),1,n===MARK?'mark':'')));
   $('agesTable').tHead.replaceChildren(top,second);
+  // Average increase from one age to the next, over the months in the table that have both counts.
+  const growth=AGES.map(n=>{const f=n?rows.filter(m=>count(m,n-1)&&count(m,n)!==undefined).map(m=>count(m,n)/count(m,n-1)):[];return {f,avg:f.reduce((a,v)=>a+v,0)/f.length}});
+  if(growth.slice(1).some(g=>!g.f.length))throw Error('too few months for an average');
+  // An estimate grows the latest real count by those averages, one month at a time.
+  const estimate=(m,n)=>(count(m,n-1)??estimate(m,n-1))*growth[n].avg;
+  const pending=(m,n)=>step(m,n)>newest;
+  const max=Math.max(...rows.map(m=>count(m,MARK)??(pending(m,MARK)?estimate(m,MARK):0)));
   $('agesTable').tBodies[0].replaceChildren(...rows.map(m=>{
    const tr=make('tr'),th=make('th',show(m+'-15',{month:'short',year:'numeric'}));th.scope='row';tr.append(th);
-   AGES.forEach(n=>{const v=count(m,n),cls=n===MARK?'mark ':'';let td;
-    if(v!==undefined){td=make('td',undefined,cls);td.append(make('b',String(v)));if(n===MARK){const bar=make('i');bar.style.width=100*v/max+'%';bar.setAttribute('aria-hidden','true');td.append(bar)}}
-    else td=step(m,n)>newest?make('td','Due '+due(m,n,'short'),cls+'due'):make('td','No file',cls+'due');
+   AGES.forEach(n=>{
+    const real=count(m,n),est=real===undefined&&pending(m,n),td=make('td',undefined,(n===MARK?'mark ':'')+(est?'est':''));
+    if(real===undefined&&!est){td.textContent='No file';td.classList.add('gap');return tr.append(td)}
+    const v=est?estimate(m,n):real;td.append(make('b',String(Math.round(v))));if(est)td.append(' ',make('small','est.'));
+    if(n===MARK){const bar=make('i');bar.style.width=100*v/max+'%';bar.setAttribute('aria-hidden','true');td.append(bar)}
     tr.append(td)});
    return tr}));
-  const done=rows.filter(m=>count(m,MARK)!==undefined).slice(-2),wait=rows.filter(m=>step(m,MARK)>newest);
-  $('agesLead').textContent='Two months later, '+done.map(m=>word(m)+' stood at '+count(m,MARK)).join(' and ')+'. '+wait.map((m,i)=>word(m)+'’s '+(i?'':'two-month number ')+'is due '+(step(m,MARK)===step(newest,1)?'':'in ')+due(m,MARK,'long')).join(', and ')+'.';
-  const gap=rows.some(m=>AGES.some(n=>step(m,n)<=newest&&count(m,n)===undefined));
+  const foot=(title,cell)=>{const tr=make('tr'),th=make('th',title);th.scope='row';tr.append(th,...AGES.map(n=>make('td',n?cell(growth[n]):'',n===MARK?'mark':'')));return tr};
+  $('agesTable').tFoot.replaceChildren(foot('Average increase',g=>'+'+Math.round(100*(g.avg-1))+'%'),foot('Months averaged',g=>String(g.f.length)));
+  const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+  const done=rows.filter(m=>count(m,MARK)!==undefined).slice(-2),wait=rows.filter(m=>pending(m,MARK));
+  $('agesLead').textContent='Two months later, '+and(done.map(m=>word(m)+' stood at '+count(m,MARK)))+'. The estimates are about '+and(wait.map(m=>Math.round(estimate(m,MARK))+' for '+word(m)))+'.';
+  const gap=rows.some(m=>AGES.some(n=>!pending(m,n)&&count(m,n)===undefined)),pct=v=>Math.round(100*(v-1))+'%',first=growth[1].f;
   $('agesNotes').replaceChildren(
-   make('li','Each number is the US total for that month in one of Maryland’s monthly updates. “First count” is from the update where the month first appeared. “2” under “Months later” means two updates after that.'),
+   make('li','Plain numbers are real: the US total for that month in one of Maryland’s monthly updates. “First count” is from the update where the month first appeared, and “2” under “Months later” means two updates after that.'),
+   make('li','Numbers marked “est.” are our estimates, not Maryland’s. Each one takes the month’s latest real number and adds the average increase shown at the bottom of the table, one month at a time. Real numbers replace them as Maryland’s updates come out. The next is listed for '+show(d.nextRelease,{month:'long',day:'numeric'})+'.'),
+   make('li','Treat the estimates as rough. They rest on only a few past months, and those varied: the increase in the first month alone ran from '+pct(Math.min(...first))+' to '+pct(Math.max(...first))+'.'),
+   ...(d.note?[make('li',d.note)]:[]),
    ...(gap?[make('li','“No file” means we could not open Maryland’s file from that update. It does not mean zero.')]:[]),
-   make('li','Due dates can slip. Only the next one, '+show(d.nextRelease,{month:'long',day:'numeric'})+', is listed by Maryland.'),
    make('li','Months keep growing after six months, so these are not final totals. The filters at the top of the page do not change this table.'));
   $('agesState').hidden=true;$('agesBox').hidden=false;
  }catch(err){console.error(err);$('agesState').textContent='This table could not be loaded.'}
