@@ -11,7 +11,8 @@ const word=m=>show(m+'-15',{month:'long'});
 const LAST=6,AGES=Array.from({length:LAST+1},(_,n)=>n),MARK=2,MAX=12;
 const NS='http://www.w3.org/2000/svg';
 let data;
-function drawChart(d){data=d;paint();new ResizeObserver(()=>{if($('agesChart').clientWidth!==painted)paint()}).observe($('agesChart'))}
+function drawChart(d){if(!$('agesChart'))return; // an older saved copy of the page has no place for the chart
+ data=d;paint();new ResizeObserver(()=>{if($('agesChart').clientWidth!==painted)paint()}).observe($('agesChart'))}
 let painted=0;
 function paint(){
  const box=$('agesChart'),W=box.clientWidth;if(!W)return;painted=W;
@@ -92,7 +93,7 @@ function paint(){
    ...(d.note?[make('li',d.note)]:[]),
    ...(gap?[make('li','“No file” means we could not open Maryland’s file from that update. It does not mean zero.')]:[]),
    make('li','Bars stop at six months so every month is measured the same way. Months keep growing after that, so these are not final totals. The filters at the top of the page do not change the chart or the table.'));
-  $('agesState').hidden=true;$('agesBox').hidden=false;paint();
+  $('agesState').hidden=true;$('agesBox').hidden=false;if(data)paint();
  }catch(err){console.error(err);$('agesState').textContent='This table could not be loaded.'}
 })();
 })();
