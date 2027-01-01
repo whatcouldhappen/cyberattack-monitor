@@ -91,7 +91,7 @@ function drawChart(active=-1){
   // Keep the labels at the right edge from overlapping.
   const labels=[...shown.map((q,j)=>({at:y(q[n-1]),text:(j?'Claims ':'Reported ')+Math.round(q[n-1]),strong:true})),{at:y(100),text:'2024 average'}].sort((a,b)=>a.at-b.at);
   for(let i=1;i<labels.length;i++)labels[i].at=Math.max(labels[i].at,labels[i-1].at+17);
-  shown.forEach((q,j)=>{const color=j?ORANGE:BLUE;s+=`<polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" points="${q.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;for(const i of new Set([active<0?n-1:active,n-1]))s+=`<circle cx="${x(i)}" cy="${y(q[i])}" r="5" fill="${color}" stroke="var(--soft)" stroke-width="2"/>`});
+  shown.forEach((q,j)=>{const color=j?ORANGE:BLUE;s+=`<polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" points="${q.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;for(const i of new Set([active<0?n-1:active,n-1]))s+=`<circle cx="${x(i)}" cy="${y(q[i])}" r="5" fill="${color}" stroke="var(--here)" stroke-width="2"/>`});
   for(const l of labels)s+=`<text${l.strong?' class="e"':''} x="${W-R+10}" y="${l.at+5}">${l.text}</text>`;
  }else{
   const high=raw[0].indexOf(Math.max(...raw[0]));
@@ -137,7 +137,7 @@ function render(){
  const c=counts[view],fin=view==='financial';
  $('rowsTitle').textContent=fin?'Attacks on US financial institutions':'US cyberattacks compared with a year earlier';
  $('rowsText').textContent=(lastMonth===12?'Each row compares full years.':lastMonth===1?'Each row compares January only.':`Each row compares the same ${NUMBERS[lastMonth]} months, January to ${MONTHS[lastMonth-1]}.`)+(fin?' Sources define the group differently, but it generally covers banks, lenders, insurers and investment firms.':'');
- $('barsText').textContent=`Each small bar is three months, through ${quarterName(quarters.at(-1)).split(' to ')[1]}. Dark blue bars are ${year}.`;
+ $('barsText').textContent=`Each small bar is three months, through ${quarterName(quarters.at(-1)).split(' to ')[1]}. Darker bars are ${year}.`;
  $('rows').innerHTML=heading()+ROWS[view].map(k=>row(k,c[k],!fin&&k==='claims')).join('');
  const keys=ROWS[view].filter(k=>c[k]);
  $('quarters').innerHTML='<thead><tr><th>Quarter</th>'+keys.map(k=>`<th>${TEXT[k][0].replace(' (unproven)','')}</th>`).join('')+'</tr></thead><tbody>'+quarters.map((q,i)=>`<tr><td>${q}</td>${keys.map(k=>`<td>${fmt(c[k].quarters[i])}</td>`).join('')}</tr>`).reverse().join('')+'</tbody>';
@@ -157,20 +157,17 @@ function renderUpdates(){
 const validCreditUnions=d=>Array.isArray(d.years)&&d.years.length>1&&d.years.every(y=>Number.isSafeInteger(y.incidents)&&isDay(y.start)&&isDay(y.end)&&/^https:\/\/ncua\.gov\//.test(y.url));
 // FinCEN: yearly totals copied by hand from its spreadsheet. Kept apart from every other count.
 const validFincen=d=>/^https:\/\/www\.fincen\.gov\//.test(d.url)&&isDay(d.checked)&&Array.isArray(d.years)&&d.years.length>1&&d.years.every(y=>[y.year,y.institution,y.customers].every(Number.isSafeInteger));
-// ---- Tiles: a short look at each topic, in the same order as the Data menu ----
+// ---- Home page cards: a dated feed with one card for each source, in the same order as the Data menu ----
 const validCsis=d=>Array.isArray(d.entries)&&d.entries.length>0&&isMonth(d.through);
 const validRadar=d=>Array.isArray(d.timestamps)&&Array.isArray(d.industries?.['Financial Services'])&&d.industries['Financial Services'].length===d.timestamps.length;
 const against=(c,when)=>tooFew(c)?(c.now===c.before?'Same as ':fmt(Math.abs(c.now-c.before))+(c.now>c.before?' more':' fewer')+' than ')+when:percent(c)?(percent(c)>0?'▲ Up ':'▼ Down ')+Math.abs(percent(c))+'% vs '+when:'About level with '+when;
-function spark(values,from,to){
- const top=Math.max(...values)||1,x=i=>100*i/(values.length-1),y=v=>38-34*v/top,last=values.length-1;
- return `<span class="spark" aria-hidden="true"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><polyline points="${values.map((v,i)=>x(i)+','+y(v)).join(' ')}"/></svg><i style="top:${y(values[last])}px"></i></span><span class="ends" aria-hidden="true"><span>${from}</span><span>${to}</span></span>`;
-}
-const lastQuarter=()=>MONTHS[+quarters.at(-1).slice(-1)*3-1].slice(0,3)+' '+quarters.at(-1).slice(0,4);
+const monthYear=s=>MONTHS[+s.slice(5,7)-1].slice(0,3)+' '+s.slice(0,4);
+const byQuarter=()=>'Each point is three months, through '+monthYear(quarters.at(-1).slice(0,5)+String(+quarters.at(-1).slice(-1)*3).padStart(2,'0'))+'.';
 // Same months and same counts as the comparison table.
-const counted=(c,source,warn='',scope='')=>c&&{source,warn,number:fmt(c.now),when:scope+period(year),change:against(c,period(year-1).replace('–','\u2060–\u2060')),line:spark(c.quarters,FIRST,lastQuarter())};
+const counted=(c,source,updated,warn='',scope='')=>c&&{source,updated,warn,number:fmt(c.now),when:scope+period(year),change:against(c,period(year-1).replace('–','\u2060–\u2060')),labels:quarters,values:c.quarters,axis:byQuarter()};
 function csisTile(){
  if(!csis||csis.through<year+'-'+String(lastMonth).padStart(2,'0'))return null;
- return counted(tally(csis.entries.map(r=>[r.period,1])),'CSIS');
+ return counted(tally(csis.entries.map(r=>[r.period,1])),'CSIS think tank',csis.reviewed);
 }
 // Cloudflare gives a share, not a count. This is the view its page opens on: US network attacks, by week.
 function radarTile(){
@@ -178,63 +175,76 @@ function radarTile(){
  const done=radar.timestamps.map((t,i)=>[t,Number(radar.industries['Financial Services'][i])]).filter(([t])=>Date.parse(t)+7*864e5<=Date.parse(radar.requestEnd));
  if(done.length<2||!done.every(r=>Number.isFinite(r[1])))return null;
  const [a,b]=done.slice(-2).map(r=>r[1].toFixed(1)),day=t=>MONTHS[+t.slice(5,7)-1].slice(0,3)+' '+(+t.slice(8,10));
- return {source:'Cloudflare',warn:M.paused(radar),number:b+'%',when:'of attack traffic was aimed at Financial Services, week of '+day(done.at(-1)[0]),change:a===b?'Same as the week before':(+b>+a?'▲ Up':'▼ Down')+' from '+a+'% the week before',line:spark(done.map(r=>r[1]),day(done[0][0]),day(done.at(-1)[0]))};
+ return {source:'Cloudflare',updated:radar.fetchedAt,warn:M.paused(radar),number:b+'%',when:'of attack traffic was aimed at Financial Services, week of '+day(done.at(-1)[0]),change:a===b?'Same as the week before':(+b>+a?'▲ Up':'▼ Down')+' from '+a+'% the week before',labels:done.map(r=>day(r[0])),values:done.map(r=>r[1]),unit:'%',axis:'Each point is one week. Financial Services share of attack traffic, in percent.'};
 }
 function creditUnionTile(){
  if(!creditUnions)return null;
- const [a,b]=creditUnions.years.slice(-2),when=[b.start,b.end].map(d=>MONTHS[+d.slice(5,7)-1].slice(0,3)+' '+d.slice(0,4)).join(' – ');
- return {source:'NCUA',number:fmt(b.incidents),when,change:against({before:a.incidents,now:b.incidents},'the year before')};
+ const [a,b]=creditUnions.years.slice(-2),span=y=>monthYear(y.start)+' – '+monthYear(y.end),when=span(b);
+ return {source:'NCUA (credit union regulator)',updated:creditUnions.updatedAt,bars:[a,b].map(y=>[span(y),y.incidents]),axis:'Only two comparable years are available so far.',number:fmt(b.incidents),when,change:against({before:a.incidents,now:b.incidents},'the year before')};
 }
 function fincenTile(){
  if(!fincen)return null;
  const y=fincen.years,[a,b]=y.slice(-2);
- return {source:'FinCEN',warn:'Old data: stops in '+b.year,number:fmt(b.institution),when:String(b.year),change:against({before:a.institution,now:b.institution},String(a.year)),line:spark(y.map(r=>r.institution),y[0].year,b.year)};
+ return {source:'FinCEN (Treasury Department)',updated:fincen.checked,dated:'Checked',warn:'Old data: stops in '+b.year,number:fmt(b.institution),when:String(b.year),change:against({before:a.institution,now:b.institution},String(a.year)),labels:y.map(r=>String(r.year)),values:y.map(r=>r.institution),axis:'Each point is one year.'};
 }
-function renderTiles(){
- const c=counts.all,w=counts.warnings,p=k=>M.paused(data[k]);
+// The owner's notes live on the Sources page only. Each card borrows a few bullets from there, by section and position.
+let notes=null;
+function noteText(id,picks){
+ const box=notes?.getElementById(id),items=box?[...box.querySelectorAll('li')]:[];
+ return {lines:picks.map(i=>items[i]?.textContent).filter(Boolean),ai:!!box?.querySelector('.mark')};
+}
+const localDay=d=>{const raw=String(d||'');return raw.includes('T')?new Intl.DateTimeFormat('en-CA',{timeZone:'America/Indianapolis',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(raw)):raw.slice(0,10)};
+const dayName=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+function renderFeed(){
+ const c=counts.all,w=counts.warnings,p=k=>M.paused(data[k]),u=k=>data[k]&&SOURCES[k].updated(data[k]);
  // Headlines and the line below them are the owner's wording. Do not reword them.
- const groups=[
-  ['Attacks',[
-   ['Media Reports','Sourced media reports from UofM','documented.html',counted(c.umd,'Univ. of Maryland')],
-   ['Significant Damage','Public company reports to the SEC.','sec.html',counted(c.sec,'SEC')],
-   ['Tracked by CSIS','Attacks on government, high tech, or losses > than $1 million.','csis.html',csisTile()]]],
-  ['Ransomware',[
-   ['Reported ransomware','Media reports of ransomware attacks by Comparitech','ransomware.html',counted(c.reported,'Comparitech')],
-   ['Ransomware claims','Posted announcements by the attackers on the dark web','claims.html',counted(c.claims,'Ransomware.live',p('claims'))]]],
-  ['By industry',[
-   ['Healthcare breaches','Reported healthcare & HIPAA breaches to HHS','healthcare.html',counted(c.hhs,'HHS','','Hacking only, ')],
-   ['Credit Union Breaches','Official reports to NCUA','credit-unions.html',creditUnionTile()],
-   ['Financial Institutions','Suspicious Activity Reports to the Treasury Department','fincen.html',fincenTile()]]],
-  ['Warning signs (worldwide, not attacks)',[
-   ['Security Flaws Exploited','Security flaws known to be used in exploits','flaws.html#exploited',counted(w.exploited,'CISA, via Our World in Data')],
-   ['New Known Flaws','Newly cataloged security flaws, used and unused','flaws.html#published',counted(w.published,'CVE list, via Our World in Data')],
-   ['Harmful code packages','Harmful npm packages listed on GitHub','flaws.html#npm',counted(w.npm,'GitHub, via Our World in Data')]]],
+ // [topic, headline, line, page, numbers, notes section, which bullets, extra link]
+ const cards=[
+  ['Attacks','Media Reports','Sourced media reports from UofM','documented.html',counted(c.umd,'University of Maryland',u('umd')),'maryland',[0,1]],
+  ['Attacks','Significant Damage','Public company reports to the SEC.','sec.html',counted(c.sec,'Securities and Exchange Commission',u('sec')),'sec',[0,1]],
+  ['Attacks','Tracked by CSIS','Attacks on government, high tech, or losses > than $1 million.','csis.html',csisTile(),'csis',[2,3]],
+  ['Ransomware','Reported ransomware','Media reports of ransomware attacks by Comparitech','ransomware.html',counted(c.reported,'Comparitech',u('reported')),'comparitech',[1,3]],
+  ['Ransomware','Ransomware claims','Posted announcements by the attackers on the dark web','claims.html',counted(c.claims,'Ransomware.live',u('claims'),p('claims')),'ransomware-live',[0,1]],
+  ['By industry','Healthcare breaches','Reported healthcare & HIPAA breaches to HHS','healthcare.html',counted(c.hhs,'HHS (health department)',u('hhs'),'','Hacking only, '),'hhs',[0,2]],
+  ['By industry','Credit Union Breaches','Official reports to NCUA','credit-unions.html',creditUnionTile(),'ncua',[0,1]],
+  ['By industry','Financial Institutions','Suspicious Activity Reports to the Treasury Department','fincen.html',fincenTile(),'fincen',[1,2]],
+  ['Warning signs','Security Flaws Exploited','Security flaws known to be used in exploits','flaws.html#exploited',counted(w.exploited,'CISA, via Our World in Data',u('exploited'),'','Worldwide, '),'owid',[1]],
+  ['Warning signs','New Known Flaws','Newly cataloged security flaws, used and unused','flaws.html#published',counted(w.published,'CVE list, via Our World in Data',u('published'),'','Worldwide, '),'owid',[2]],
+  ['Warning signs','Harmful code packages','Harmful npm packages listed on GitHub','flaws.html#npm',counted(w.npm,'GitHub, via Our World in Data',u('npm'),'','Worldwide, '),'owid',[3]],
   // The owner wants this one last: it is background, not a main source.
-  ['Background',[
-   ['US Attack Traffic by Industry','Sector share of total attack traffic at Cloudflare','activity.html',radarTile(),['See also: worldwide attack counts','activity.html#totals']]]]
+  ['Background','US Attack Traffic by Industry','Sector share of total attack traffic at Cloudflare','activity.html',radarTile(),'cloudflare',[2],['See also: worldwide attack counts','activity.html#totals']]
  ];
- $('tileGroups').removeAttribute('role');
- // A tile is one big link. With an extra link, the headline's link is stretched over the tile instead (see home.css).
- const body=(text,t)=>`<small>${esc(text)}</small>`+(t?`${t.warn?`<small class="warn">${esc(t.warn)}</small>`:''}<strong>${t.number}</strong><small>${t.when}</small><span class="chg">${t.change}</span>${t.line||'<small class="noline">Too few years for a trend line</small>'}<small class="from">${t.source}</small>`:'<small class="warn">Data unavailable right now.</small>');
- const tile=([title,text,href,t,also])=>also?`<div class="tile"><a class="whole" href="${href}"><b>${esc(title)}</b></a>${body(text,t)}<a class="also" href="${also[1]}">${esc(also[0])}</a></div>`:`<a class="tile" href="${href}"><b>${esc(title)}</b>${body(text,t)}</a>`;
- $('tileGroups').innerHTML=groups.map(([name,tiles])=>`<h3>${name}</h3><div class="tiles" style="--n:${tiles.length>1?tiles.length:3}">${tiles.map(tile).join('')}</div>`).join('');
+ const feed=$('feed'),report=feed.querySelector('.card');
+ const html=([topic,title,line,href,t,id,picks,also],i)=>{
+  const n=noteText(id,picks),day=localDay(t?.updated);
+  return `<article class="card" data-topic="${topic}" data-day="${day}" data-order="${i+1}"><div class="meta"><span>Data <i>·</i> <b>${topic}</b></span>${day?`<span>${t.dated||'Updated'} ${dayName(day)}</span>`:''}</div><div class="body"><div class="pic">${t?`<b>${esc(title)}</b><small>${t.axis}</small>${t.bars?`<div class="pair">${t.bars.map(([when,v])=>`<span>${when}</span><i style="width:${75*v/Math.max(...t.bars.map(r=>r[1]))}%"></i><em>${fmt(v)}</em>`).join('')}</div>`:'<div class="plot"></div>'}<small>Data source: ${t.source}</small>`:'<small class="warn">Data unavailable right now.</small>'}</div><div class="words"><h2><a href="${href}">${esc(title)}</a></h2><p class="by">${esc(line)}</p>${t?`${t.warn?`<p class="warn">${esc(t.warn)}</p>`:''}<p class="fig"><strong>${t.number}</strong> <span>${t.when}</span><br><b>${t.change}</b></p>`:''}${n.lines.map(x=>`<p>${esc(x)}</p>`).join('')}${n.ai&&n.lines.length?'<p class="ai">Note written by AI</p>':''}<p class="go"><a href="${href}" aria-label="See the full numbers: ${esc(title)}">See the full numbers →</a>${also?`<a href="${also[1]}">${esc(also[0])}</a>`:''}</p></div></div></article>`;
+ };
+ $('loading').remove();
+ report.insertAdjacentHTML('afterend',cards.map(html).join(''));
+ feed.querySelectorAll('.card').forEach((el,i)=>{const t=i&&cards[i-1][4];if(t&&t.values)M.plot(el.querySelector('.plot'),t.labels,[{name:cards[i-1][1],color:BLUE,values:t.values}],{unit:t.unit||'',where:'All values are on the full page.'})});
+ const chips=[...$('topics').children];
+ const pick=chip=>{chips.forEach(b=>b.setAttribute('aria-pressed',b===chip));feed.querySelectorAll('.card').forEach(el=>el.hidden=chip.value!=='All'&&el.dataset.topic!==chip.value)};
+ chips.forEach(b=>b.addEventListener('click',()=>pick(b)));
+ const sort=()=>{const newest=$('order').value==='newest';feed.append(...[...feed.querySelectorAll('.card')].sort((a,b)=>(newest?b.dataset.day.localeCompare(a.dataset.day):0)||a.dataset.order-b.dataset.order))};
+ $('order').addEventListener('change',sort);
+ $('filters').hidden=false;pick(chips[0]);sort(); // a browser may restore an earlier choice of order
 }
 async function start(){
  const optional=(file,valid,keep)=>fetch(file,{signal:AbortSignal.timeout(25000)}).then(r=>r.ok?r.json():null).then(d=>{if(d&&valid(d))keep(d)}).catch(e=>console.error(file,e));
- const home=view==='home',tileFiles=!home?[]:[optional('csis-snapshot.json',validCsis,d=>csis=d),optional('api/radar/us-3-90-1w-share.json',validRadar,d=>radar=d),optional('fincen.json',validFincen,d=>fincen=d),optional('credit-unions.json',validCreditUnions,d=>creditUnions=d)];
+ const home=view==='home',tileFiles=!home?[]:[fetch('sources.html',{signal:AbortSignal.timeout(25000)}).then(r=>r.ok?r.text():'').then(t=>{notes=new DOMParser().parseFromString(t,'text/html')}).catch(e=>console.error('sources.html',e)),optional('csis-snapshot.json',validCsis,d=>csis=d),optional('api/radar/us-3-90-1w-share.json',validRadar,d=>radar=d),optional('fincen.json',validFincen,d=>fincen=d),optional('credit-unions.json',validCreditUnions,d=>creditUnions=d)];
  await Promise.all(Object.entries(SOURCES).map(async([key,s])=>{
   try{const r=await fetch(s.file,{signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(!s.valid(d))throw Error('unexpected format');data[key]=d}
   catch(e){console.error(s.file,e)}
  }));
  await Promise.all(tileFiles);
  const last=Object.keys(data).map(k=>SOURCES[k].last(data[k])).sort()[0];
- if(!last){$(home?'tileGroups':'rowsText').textContent='The data could not be loaded. Please try again later.';if(!home)$('ransomware').hidden=true;return}
+ if(!last){$(home?'loading':'rowsText').textContent='The data could not be loaded. Please try again later.';if(!home)$('ransomware').hidden=true;return}
  year=+last.slice(0,4);lastMonth=+last.slice(5,7);
  for(let y=+FIRST;y<=year;y++)for(let q=1;q<=4;q++)if(y<year||q*3<=lastMonth)quarters.push(y+' Q'+q);
  const count=(keys,fin)=>Object.fromEntries(keys.filter(k=>data[k]).map(k=>[k,tally(SOURCES[k].count(data[k],fin))]));
  counts={all:count(ROWS.all,false),financial:count(ROWS.financial,true),warnings:count(ROWS.warnings,false)};
  $('title').textContent=headline();
- if(home){renderTiles();renderUpdates();return}
+ if(home){renderFeed();renderUpdates();return}
  if(view==='financial')renderFilings();
  render();
  new ResizeObserver(()=>drawChart()).observe($('chart'));

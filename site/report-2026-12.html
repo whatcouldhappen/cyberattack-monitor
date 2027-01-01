@@ -5,10 +5,10 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>December 2026 report | US Cyberattack Monitor</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><div class="in"><div class="top"><b>US Cyberattack Monitor</b></div><h1>US cyberattack report: December 2026</h1><p>What changed in each source since the period before.</p></div></header>
+<header class="bar"><div class="in"><a class="brand" href="index.html">US Cyberattack<br>Monitor</a>
 <nav class="cyber-nav" aria-label="Pages"><div class="tabs"><a href="index.html">Home</a><details><summary>Data</summary><div class="menu">
   <div><b>Attacks</b><a href="documented.html">Media Reports<small>Univ. of Maryland</small></a><a href="activity.html">US Attack Traffic by Industry<small>Cloudflare</small></a><a href="sec.html">Significant Damage<small>SEC, public firms</small></a><a href="csis.html">Tracked by CSIS<small>CSIS think tank</small></a></div>
   <div><b>Ransomware</b><a href="ransomware.html">Reported ransomware<small>Comparitech</small></a><a href="claims.html">Ransomware claims<small>Ransomware.live</small></a></div>
@@ -16,10 +16,14 @@
   <div><b>Warning signs</b><a href="flaws.html#exploited">Security Flaws Exploited<small>CISA</small></a><a href="flaws.html#published">New Known Flaws<small>CVE list</small></a><a href="flaws.html#npm">Harmful code packages<small>GitHub</small></a></div>
   <div><b>Several sources</b><a href="compare.html">Compare sources<small>This year and last year</small></a><a href="financial.html">Financial sector attacks<small>Three sources, one page</small></a></div>
  </div></details><a href="reports.html" aria-current="page">Reports</a><a href="sources.html">Sources</a><a href="about.html">About</a></div></nav>
+</div></header>
 <main>
+<section class="hello"><div class="in"><h1>US cyberattack report: December 2026</h1><p>What changed in each source since the period before.</p></div></section>
+<div class="feedband"><div class="in"><div class="cols">
+<div>
 <section class="panel report"><p class="lead">Criminals’ claims and newly found security flaws rose sharply in November. Confirmed attack counts did not, but they arrive late and are still filling in.</p>
 <p>The counts below overlap, so please don’t add them together. <span class="mark">Written by AI</span> from figures read on December 27, 2026.</p></section>
-<section class="panel report soft"><h2>University of Maryland</h2>
+<section class="panel report" id="university-of-maryland"><h2>University of Maryland</h2>
 <p><b>What it counts:</b> attacks on US organizations found in news reports. This is the main source for the overall picture.</p>
 <dl class="figs"><div><dt>November, preliminary</dt><dd>43</dd></div><div><dt>October</dt><dd>71</dd></div><div><dt>Change</dt><dd>Down 39%</dd><dd class="note">Too early to trust</dd></div></dl>
 <h3>November is likely to reach about 74 by February</h3>
@@ -43,7 +47,7 @@
 <p>Notable November attacks include <a href="https://www.americanbanker.com/news/barclays-best-egg-unit-discloses-breach-of-792-000-records">Best Egg</a>, where about 792,000 records were exposed, and <a href="https://www.nhpr.org/nh-news/2026-11-23/cyber-incident-monadnock-community-hospital-peterborough-newhampshire">Monadnock Community Hospital</a> in New Hampshire, which had to turn ambulances away.</p>
 <p><a href="documented.html">See the data</a></p>
 </section>
-<section class="panel report"><h2>Ransomware</h2>
+<section class="panel reportNone" id="ransomware"><h2>Ransomware</h2>
 <h3>Ransomware.live</h3>
 <dl class="figs"><div><dt>November</dt><dd>492</dd></div><div><dt>October</dt><dd>391</dd></div><div><dt>Change</dt><dd>Up 26%</dd></div></dl>
 <p>November was also 33% above November 2025. December had already reached 580 by December 22.</p>
@@ -55,7 +59,7 @@
 <p>Comparitech counts attacks that were confirmed or publicly reported, so it runs well behind the gangs’ claims. January to October is down 31% from 2025, from 752 to 517, while claims rose 5% over the same months. False claims, late reports and unreported attacks could all contribute to that gap. The data does not show which matters most.</p>
 <p><a href="ransomware.html">See the data</a></p>
 </section>
-<section class="panel report soft"><h2>By industry</h2>
+<section class="panel report" id="by-industry"><h2>By industry</h2>
 <h3>HHS healthcare breaches</h3>
 <dl class="figs"><div><dt>October</dt><dd>75</dd></div><div><dt>September</dt><dd>60</dd></div><div><dt>Change</dt><dd>Up 25%</dd></div></dl>
 <p>October 2025 had 44. November shows 37, but the records stop at November 25.</p>
@@ -70,7 +74,7 @@
 <p>These are reports of attacks on the institutions themselves. Reports of attacks on their customers rose 15%, from 21,182 to 24,311. The figures are too old to say anything about current conditions.</p>
 <p><a href="fincen.html">See the data</a></p>
 </section>
-<section class="panel report"><h2>Major incidents</h2>
+<section class="panel reportNone" id="major-incidents"><h2>Major incidents</h2>
 <h3>SEC company filings</h3>
 <dl class="figs"><div><dt>December 1 to 27</dt><dd>2</dd></div><div><dt>November</dt><dd>0</dd></div><div><dt>Change</dt><dd>2 more</dd></div></dl>
 <p>October had one. That makes 20 filings in 2026, against 15 in all of 2025.</p>
@@ -82,14 +86,14 @@
 <p>The October entries are a federal motor carrier contact center and the leak of Homeland Security employee records. The year stands at 19 entries, against 6 in all of 2025. CSIS chooses which incidents to list, so this shows notable cases, not how often attacks happen.</p>
 <p><a href="csis.html">See the data</a></p>
 </section>
-<section class="panel report soft"><h2>Network traffic</h2>
+<section class="panel report" id="network-traffic"><h2>Network traffic</h2>
 <h3>Cloudflare</h3>
 <dl class="figs"><div><dt>Week of December 14</dt><dd>4.5%</dd></div><div><dt>Week before</dt><dd>8.8%</dd></div><div><dt>Change</dt><dd>Down 4.2 points</dd></div></dl>
 <p>This is the share of attack traffic against Cloudflare’s US customers that was aimed at financial services.</p>
 <p>Weekly figures swing widely, from 3.0% to 14.6% since late September. Averaging four weeks is steadier: 9.1% for the latest four full weeks, up from 5.7% for the four before. This is a share of attack traffic, not a count, so it cannot show whether total attacks rose or fell.</p>
 <p><a href="activity.html">See the data</a></p>
 </section>
-<section class="panel report"><h2>Warning signs</h2>
+<section class="panel reportNone" id="warning-signs"><h2>Warning signs</h2>
 <p>These three are worldwide and count weaknesses or harmful software, not attacks.</p>
 <h3>CISA flaws used in attacks</h3>
 <dl class="figs"><div><dt>November</dt><dd>44</dd></div><div><dt>October</dt><dd>36</dd></div><div><dt>Change</dt><dd>Up 22%</dd></div></dl>
@@ -102,11 +106,13 @@
 <p>This count jumps around; August had 2,573.</p>
 <p><a href="flaws.html">See the data</a></p>
 </section>
-<section class="panel report soft"><h2>About this report</h2>
+</div>
+<aside class="side" aria-label="Notes"><section class="jump"><h2>In this report</h2><p><a href="#university-of-maryland">University of Maryland</a></p><p><a href="#ransomware">Ransomware</a></p><p><a href="#by-industry">By industry</a></p><p><a href="#major-incidents">Major incidents</a></p><p><a href="#network-traffic">Network traffic</a></p><p><a href="#warning-signs">Warning signs</a></p></section><section><h2>About this report</h2>
 <p>Maryland’s figures were read from the <a href="https://cybereventsdatabase.org/">University of Maryland database</a>. The rest are from the pages of this site. Links to every source are on the <a href="sources.html">Sources</a> page.</p>
 <p>The figures here stay as they were on December 27, 2026, so they can differ from the live pages. This is the first report, so changes compare one period with the one before it.</p>
 <p><a href="reports.html">All reports</a></p>
-</section>
+</section><section><h2>More</h2><p><a href="compare.html">Compare sources side by side</a></p><p><a href="sources.html">Where the numbers come from</a></p><p><a href="https://docs.google.com/forms/d/e/1FAIpQLSczF9dHB2bk4gQSzZA5dJZRjmOYSk-eI6oqVJhgUGGvQ6DBcw/viewform">Send me a message</a></p></section></aside>
+</div></div></div>
 </main>
 <footer><div class="in">Independent analysis of public data. Recent counts can rise as late reports arrive. Not an official site of any source listed here.<br>This report was written by AI.</div></footer>
 <script src="periods.js"></script>

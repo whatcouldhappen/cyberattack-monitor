@@ -5,13 +5,10 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>US Cyberattack Monitor</title>
-<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="home.css">
 </head>
 <body data-view="home">
-<header><div class="in">
- <div class="top"><b>US Cyberattack Monitor</b></div>
- <h1 id="title">US cyberattack counts</h1>
-</div></header>
+<header class="bar"><div class="in"><a class="brand" href="index.html">US Cyberattack<br>Monitor</a>
 <nav class="cyber-nav" aria-label="Pages"><div class="tabs"><a href="index.html" aria-current="page">Home</a><details><summary>Data</summary><div class="menu">
   <div><b>Attacks</b><a href="documented.html">Media Reports<small>Univ. of Maryland</small></a><a href="activity.html">US Attack Traffic by Industry<small>Cloudflare</small></a><a href="sec.html">Significant Damage<small>SEC, public firms</small></a><a href="csis.html">Tracked by CSIS<small>CSIS think tank</small></a></div>
   <div><b>Ransomware</b><a href="ransomware.html">Reported ransomware<small>Comparitech</small></a><a href="claims.html">Ransomware claims<small>Ransomware.live</small></a></div>
@@ -19,16 +16,31 @@
   <div><b>Warning signs</b><a href="flaws.html#exploited">Security Flaws Exploited<small>CISA</small></a><a href="flaws.html#published">New Known Flaws<small>CVE list</small></a><a href="flaws.html#npm">Harmful code packages<small>GitHub</small></a></div>
   <div><b>Several sources</b><a href="compare.html">Compare sources<small>This year and last year</small></a><a href="financial.html">Financial sector attacks<small>Three sources, one page</small></a></div>
  </div></details><a href="reports.html">Reports</a><a href="sources.html">Sources</a><a href="about.html">About</a></div></nav>
+</div></header>
 <main>
-<section class="latest"><div class="in"><h2>Latest report: <a href="report-2026-12.html">December 2026</a></h2>
- <p>Criminals’ claims and newly found security flaws rose sharply in November. Confirmed attack counts did not, but they arrive late and are still filling in. <a href="reports.html">All reports</a></p></div></section>
-<section class="soft" id="tiles"><div class="in">
- <h2>Pick a topic</h2>
- <p class="m">Each tile opens the full numbers. The counts overlap, so please don’t add them together.</p>
- <div id="tileGroups" role="status">Loading the latest counts…</div>
-</div></section>
-<section><div class="in">
- <p class="m">To see the counts side by side, open <a href="compare.html">Compare sources</a>. To learn where the numbers come from, see <a href="sources.html">Sources</a>.</p>
+<section class="hello"><div class="in"><h1>What’s new in cyberattacks</h1><p id="title">US cyberattack counts</p></div></section>
+<section class="feedband"><div class="in">
+ <div class="filters" id="filters" hidden>
+  <div id="topics" role="group" aria-label="Show one topic"><button value="All">All</button><button value="Attacks">Attacks</button><button value="Ransomware">Ransomware</button><button value="By industry">By industry</button><button value="Warning signs">Warning signs</button><button value="Background">Background</button><button value="Reports">Reports</button></div>
+  <select id="order" aria-label="Order of the cards"><option value="main">Main sources first</option><option value="newest">Newest updates first</option></select>
+ </div>
+ <div class="cols">
+  <div id="feed">
+   <article class="card" data-topic="Reports" data-day="2026-12-27" data-order="0"><div class="meta"><span>Monthly report</span><span>December 27, 2026</span></div><div class="body"><a class="cover" href="report-2026-12.html" tabindex="-1" aria-hidden="true"><small>Monthly report</small>December 2026</a><div class="words"><h2><a href="report-2026-12.html">Latest report: December 2026</a></h2><p class="by">Written by AI</p><p>Criminals’ claims and newly found security flaws rose sharply in November. Confirmed attack counts did not, but they arrive late and are still filling in.</p><p class="go"><a href="report-2026-12.html">Read the report →</a><a href="reports.html">All reports</a></p></div></div></article>
+   <p id="loading" role="status">Loading the latest counts…</p>
+  </div>
+  <aside class="side">
+   <h2>Reading the numbers</h2>
+   <p>The counts overlap, so please don’t add them together.</p>
+   <p>Warning signs are worldwide, and they are not attacks.</p>
+   <p><a href="compare.html">Compare sources side by side</a></p>
+   <p><a href="sources.html">Where the numbers come from</a></p>
+   <h2>About this site</h2>
+   <p>This is an informal, personal site. It was made with forecasters in mind, but anyone is welcome to use it.</p>
+   <p><a href="about.html">More about the site</a></p>
+   <p><a href="https://docs.google.com/forms/d/e/1FAIpQLSczF9dHB2bk4gQSzZA5dJZRjmOYSk-eI6oqVJhgUGGvQ6DBcw/viewform">Send me a message</a></p>
+  </aside>
+ </div>
  <details><summary>See when each source was last updated</summary><div class="scroll" tabindex="0"><table class="src" id="sources"></table></div></details>
 </div></section>
 </main>
