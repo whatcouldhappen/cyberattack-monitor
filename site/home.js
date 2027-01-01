@@ -91,7 +91,7 @@ function drawChart(active=-1){
   // Keep the labels at the right edge from overlapping.
   const labels=[...shown.map((q,j)=>({at:y(q[n-1]),text:(j?'Claims ':'Reported ')+Math.round(q[n-1]),strong:true})),{at:y(100),text:'2024 average'}].sort((a,b)=>a.at-b.at);
   for(let i=1;i<labels.length;i++)labels[i].at=Math.max(labels[i].at,labels[i-1].at+17);
-  shown.forEach((q,j)=>{const color=j?ORANGE:BLUE;s+=`<polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" points="${q.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;for(const i of new Set([active<0?n-1:active,n-1]))s+=`<circle cx="${x(i)}" cy="${y(q[i])}" r="5" fill="${color}" stroke="var(--soft)" stroke-width="2"/>`});
+  shown.forEach((q,j)=>{const color=j?ORANGE:BLUE;s+=`<polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" points="${q.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;for(const i of new Set([active<0?n-1:active,n-1]))s+=`<circle cx="${x(i)}" cy="${y(q[i])}" r="5" fill="${color}" stroke="var(--here)" stroke-width="2"/>`});
   for(const l of labels)s+=`<text${l.strong?' class="e"':''} x="${W-R+10}" y="${l.at+5}">${l.text}</text>`;
  }else{
   const high=raw[0].indexOf(Math.max(...raw[0]));
@@ -137,7 +137,7 @@ function render(){
  const c=counts[view],fin=view==='financial';
  $('rowsTitle').textContent=fin?'Attacks on US financial institutions':'US cyberattacks compared with a year earlier';
  $('rowsText').textContent=(lastMonth===12?'Each row compares full years.':lastMonth===1?'Each row compares January only.':`Each row compares the same ${NUMBERS[lastMonth]} months, January to ${MONTHS[lastMonth-1]}.`)+(fin?' Sources define the group differently, but it generally covers banks, lenders, insurers and investment firms.':'');
- $('barsText').textContent=`Each small bar is three months, through ${quarterName(quarters.at(-1)).split(' to ')[1]}. Dark blue bars are ${year}.`;
+ $('barsText').textContent=`Each small bar is three months, through ${quarterName(quarters.at(-1)).split(' to ')[1]}. Darker bars are ${year}.`;
  $('rows').innerHTML=heading()+ROWS[view].map(k=>row(k,c[k],!fin&&k==='claims')).join('');
  const keys=ROWS[view].filter(k=>c[k]);
  $('quarters').innerHTML='<thead><tr><th>Quarter</th>'+keys.map(k=>`<th>${TEXT[k][0].replace(' (unproven)','')}</th>`).join('')+'</tr></thead><tbody>'+quarters.map((q,i)=>`<tr><td>${q}</td>${keys.map(k=>`<td>${fmt(c[k].quarters[i])}</td>`).join('')}</tr>`).reverse().join('')+'</tbody>';

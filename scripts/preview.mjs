@@ -53,11 +53,11 @@ writeFileSync(join(out,'index.html'),`<!doctype html>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Changes waiting for approval</title>
-<link rel="stylesheet" href="../home.css">
+<link rel="stylesheet" href="../theme.css"><link rel="stylesheet" href="../home.css">
 </head>
 <body>
-<header><div class="in"><div class="top"><b>US Cyberattack Monitor</b></div><h1>Changes waiting for approval</h1></div></header>
-<main><section><div class="in">
+<header class="bar"><div class="in"><a class="brand" href="../">US Cyberattack<br>Monitor</a></div></header>
+<main><section class="hello"><div class="in"><h1>Changes waiting for approval</h1>
 ${items.length?'<p>Open a change to see the whole site with it included. None of these are on the live site yet.</p>\n<ul>'+items.join('\n')+'</ul>':'<p>Nothing is waiting. The live site has every change.</p>'}
 <p><a href="../">Go to the live site</a></p>
 </div></section></main>
