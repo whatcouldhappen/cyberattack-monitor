@@ -44,5 +44,9 @@ details{border-top:1px solid var(--line);margin-top:22px}summary{cursor:pointer;
 .words h2{font-size:24px;margin:0 0 4px}.words h2 a{color:inherit;text-decoration:none}.words h2 a:hover{text-decoration:underline}
 .words p{margin-bottom:11px}.words .by{font-style:italic;color:var(--mut)}.words .fig strong{font-size:32px;line-height:1.15;letter-spacing:-.02em}.words .ai{font-size:14px;color:var(--rust);font-weight:600}
 .words .go{margin:0;display:flex;flex-wrap:wrap;gap:0 20px}.go a{color:var(--rust);padding:9px 0;text-decoration:none}.go a:hover{text-decoration:underline}
+/* The whole card opens its page: the title's link is stretched over the card. Other links and the chart sit above it. */
+.body{position:relative}.words h2 a::after{content:"";position:absolute;inset:0}.go a+a,.plot{position:relative;z-index:1}.plot,.plot svg{cursor:pointer}
+.body:hover{box-shadow:0 0 0 2px var(--navy)}.body:hover h2 a{text-decoration:underline}.words h2 a:focus-visible{outline:0}.words h2 a:focus-visible::after{outline:3px solid #c8643c}
+.words .filling{font-size:15px;color:var(--mut)}.hello .filling{font-size:16px;margin-top:8px}
 .cover{background:var(--navy);color:#fff;min-height:210px;padding:22px;display:flex;flex-direction:column;justify-content:flex-end;font:600 34px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none}.cover small{font:400 15px/1.4 system-ui,sans-serif}
 @media(max-width:760px){.filters{display:block}#topics{margin-bottom:12px}.body{grid-template-columns:minmax(0,1fr);padding:14px;gap:16px}}
