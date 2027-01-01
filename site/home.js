@@ -198,17 +198,23 @@ function noteText(id,picks){
 }
 const localDay=d=>{const raw=String(d||'');return raw.includes('T')?new Intl.DateTimeFormat('en-CA',{timeZone:'America/Indianapolis',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(raw)):raw.slice(0,10)};
 const dayName=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
-// These two sources keep adding attacks to recent months. Only the Media Reports page has estimates.
+// The owner's own text for the Media Reports card, used instead of bullets from the Sources page. Do not reword it.
+// On phones the chart is above the text, so "to the left" changes to "above" (home.css).
+// The card counts Maryland's original method only; the details page combines both, which is why the last sentence names that page.
+const MEDIA_TEXT=[
+ 'Note: Data is filled in from out-of-month reporting so the raw charts, like the one <span class="wide">to the left</span><span class="narrow">above</span>, are misleading. In the details page we add estimated additional reports based on past history. These will provide a more accurate trend line of reported attacks.',
+ 'In January of 2025, UofMD began to supplement their own news gathering with that of the Global Database of Events, Language, and Tone (GDELT). On the details page, we incorporate and combine both sources, accounting for duplicates.'
+];
+// This source also keeps adding attacks to recent months, but has no estimates.
 const FILLING={
- 'documented.html':'Data is still filling in for recent months. The details page shows estimates, which may give a more accurate view of the trend.',
  'ransomware.html':'Data is still filling in for recent months, so this count will probably rise.'
 };
 function renderFeed(){
  const c=counts.own,w=c,p=k=>M.paused(data[k]),u=k=>data[k]&&SOURCES[k].updated(data[k]);
  // Headlines and the line below them are the owner's wording. Do not reword them.
- // [topic, headline, line, page, numbers, notes section, which bullets, extra link]
+ // [topic, headline, line, page, numbers, notes section, which bullets (or the card's own text), extra link]
  const cards=[
-  ['Attacks','Media Reports','Sourced media reports from UofM','documented.html',counted(c.umd,'University of Maryland',u('umd')),'maryland',[0,1]],
+  ['Attacks','Media Reports','Sourced from the University of Maryland','documented.html',counted(c.umd,'University of Maryland',u('umd')),'maryland',MEDIA_TEXT],
   ['Attacks','Significant Damage','Public company reports to the SEC.','sec.html',counted(c.sec,'Securities and Exchange Commission',u('sec')),'sec',[0,1]],
   ['Attacks','Tracked by CSIS','Attacks on government, high tech, or losses > than $1 million.','csis.html',csisTile(),'csis',[2,3]],
   ['Ransomware','Reported ransomware','Media reports of ransomware attacks by Comparitech','ransomware.html',counted(c.reported,'Comparitech',u('reported')),'comparitech',[1,3]],
@@ -224,8 +230,8 @@ function renderFeed(){
  ];
  const feed=$('feed'),report=feed.querySelector('.card');
  const html=([topic,title,line,href,t,id,picks,also],i)=>{
-  const n=noteText(id,picks),day=localDay(t?.updated);
-  return `<article class="card" data-topic="${topic}" data-day="${day}" data-order="${i+1}"><div class="meta"><span>Data <i>·</i> <b>${topic}</b></span>${day?`<span>${t.dated||'Updated'} ${dayName(day)}</span>`:''}</div><div class="body"><div class="pic">${t?`<b>${esc(title)}</b><small>${t.axis}</small>${t.bars?`<div class="pair">${t.bars.map(([when,v])=>`<span>${when}</span><i style="width:${75*v/Math.max(...t.bars.map(r=>r[1]))}%"></i><em>${fmt(v)}</em>`).join('')}</div>`:'<div class="plot"></div>'}<small>Data source: ${t.source}</small>`:'<small class="warn">Data unavailable right now.</small>'}</div><div class="words"><h2><a href="${href}">${esc(title)}</a></h2><p class="by">${esc(line)}</p>${t?`${t.warn?`<p class="warn">${esc(t.warn)}</p>`:''}<p class="fig"><strong>${t.number}</strong> <span>${t.when}</span><br><b>${t.change}</b></p>${FILLING[href]?`<p class="filling">${FILLING[href]}</p>`:''}`:''}${n.lines.map(x=>`<p>${esc(x)}</p>`).join('')}${n.ai&&n.lines.length?'<p class="ai">Note written by AI</p>':''}<p class="go"><a href="${href}" aria-label="See the full numbers: ${esc(title)}">See the full numbers →</a>${also?`<a href="${also[1]}">${esc(also[0])}</a>`:''}</p></div></div></article>`;
+  const own=typeof picks[0]==='string',n=own?{lines:picks}:noteText(id,picks),day=localDay(t?.updated);
+  return `<article class="card" data-topic="${topic}" data-day="${day}" data-order="${i+1}"><div class="meta"><span>Data <i>·</i> <b>${topic}</b></span>${day?`<span>${t.dated||'Updated'} ${dayName(day)}</span>`:''}</div><div class="body"><div class="pic">${t?`<b>${esc(title)}</b><small>${t.axis}</small>${t.bars?`<div class="pair">${t.bars.map(([when,v])=>`<span>${when}</span><i style="width:${75*v/Math.max(...t.bars.map(r=>r[1]))}%"></i><em>${fmt(v)}</em>`).join('')}</div>`:'<div class="plot"></div>'}<small>Data source: ${t.source}</small>`:'<small class="warn">Data unavailable right now.</small>'}</div><div class="words"><h2><a href="${href}">${esc(title)}</a></h2><p class="by">${esc(line)}</p>${t?`${t.warn?`<p class="warn">${esc(t.warn)}</p>`:''}<p class="fig"><strong>${t.number}</strong> <span>${t.when}</span><br><b>${t.change}</b></p>${FILLING[href]?`<p class="filling">${FILLING[href]}</p>`:''}`:''}${n.lines.map(x=>`<p>${own?x:esc(x)}</p>`).join('')}${n.ai&&n.lines.length?'<p class="ai">Note written by AI</p>':''}<p class="go"><a href="${href}" aria-label="See the full numbers: ${esc(title)}">See the full numbers →</a>${also?`<a href="${also[1]}">${esc(also[0])}</a>`:''}</p></div></div></article>`;
  };
  $('loading').remove();
  report.insertAdjacentHTML('afterend',cards.map(html).join(''));
