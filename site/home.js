@@ -1,6 +1,6 @@
 // Home, Compare sources and Financial sector attacks. Reads the same data files as the other pages, so it updates whenever they do.
 // <body data-view> says which page this is: home, all (compare) or financial.
-// Every row compares the same months. The last month used is the latest one that all sources have finished.
+// On Compare and Financial every row covers the same months, up to the latest one that all sources have finished.
 (()=>{
 // Old links to parts of the home page now have pages of their own.
 const moved={'#financial':'financial.html','#credit-unions':'credit-unions.html','#fincen':'fincen.html'}[location.hash];
@@ -39,20 +39,23 @@ const TEXT={
 };
 const ROWS={all:['umd','reported','claims','hhs','sec'],financial:['umd','claims','sec'],warnings:['exploited','published','npm']};
 
-let creditUnions=null,fincen=null,csis=null,radar=null,data={},year,lastMonth,quarters=[],counts={},view=document.body.dataset.view;
+let creditUnions=null,fincen=null,csis=null,radar=null,data={},year,lastMonth,quarters=[],shared,counts={},view=document.body.dataset.view;
 
 // ---- Counting ----
 const quarterOf=p=>p.slice(0,4)+' Q'+Math.ceil(+p.slice(5,7)/3);
 const quarterName=q=>{const n=+q.slice(-1)*3;return MONTHS[n-3]+' to '+MONTHS[n-1]+' '+q.slice(0,4)};
-function tally(entries){
+// Compare and Financial count the same months for every source. Each home page card counts up to its own source's latest full month.
+const quartersTo=(year,lastMonth)=>{const list=[];for(let y=+FIRST;y<=year;y++)for(let q=1;q<=4;q++)if(y<year||q*3<=lastMonth)list.push(y+' Q'+q);return list};
+const upTo=last=>{const y=+last.slice(0,4),m=+last.slice(5,7);return {year:y,lastMonth:m,quarters:quartersTo(y,m)}};
+function tally(entries,{year,lastMonth,quarters}){
  const months=new Map(),q=new Map();
  for(const [date,n] of entries){const m=date.slice(0,7),k=quarterOf(m);months.set(m,(months.get(m)||0)+n);q.set(k,(q.get(k)||0)+n)}
  const total=y=>{let n=0;for(let i=1;i<=lastMonth;i++)n+=months.get(y+'-'+String(i).padStart(2,'0'))||0;return n};
- return {before:total(year-1),now:total(year),quarters:quarters.map(k=>q.get(k)||0)};
+ return {before:total(year-1),now:total(year),quarters:quarters.map(k=>q.get(k)||0),year,lastMonth,labels:quarters};
 }
 const percent=c=>c.before?Math.round((c.now-c.before)/c.before*100):null;
 const tooFew=c=>Math.min(c.before,c.now)<30;
-const period=y=>lastMonth===12?String(y):(lastMonth===1?'Jan':'Jan–'+MONTHS[lastMonth-1].slice(0,3))+' '+y;
+const period=(y,lastMonth=shared.lastMonth)=>lastMonth===12?String(y):(lastMonth===1?'Jan':'Jan–'+MONTHS[lastMonth-1].slice(0,3))+' '+y;
 const inPeriod=()=>lastMonth===12?'in '+year:lastMonth===1?'in January '+year:'in the first '+NUMBERS[lastMonth]+' months of '+year;
 const direction=c=>{const p=percent(c);return tooFew(c)?'number '+fmt(c.now):p===0?'are level':'are '+(p>0?'up ':'down ')+Math.abs(p)+'%'};
 
@@ -131,7 +134,8 @@ function headline(){
  if(view==='financial')return c.umd&&c.claims?`Financial sector: ${fmt(c.umd.now)} attacks reported by the media and ${fmt(c.claims.now)} unproven ransomware claims ${inPeriod()}`:'Financial sector attacks';
  if(!c.umd||!c.hhs)return 'US cyberattack counts';
  const join=!tooFew(c.umd)&&!tooFew(c.hhs)&&percent(c.umd)*percent(c.hhs)<0?', but':' and';
- return `Media reports of attacks ${direction(c.umd)} in ${year}${join} healthcare hacking breaches ${direction(c.hhs)}`;
+ const split=c.umd.year!==c.hhs.year; // around New Year one source can move on before the other
+ return `Media reports of attacks ${direction(c.umd)} in ${c.umd.year}${join} healthcare hacking breaches ${direction(c.hhs)}${split?' in '+c.hhs.year:''}`;
 }
 function render(){
  const c=counts[view],fin=view==='financial';
@@ -162,12 +166,11 @@ const validCsis=d=>Array.isArray(d.entries)&&d.entries.length>0&&isMonth(d.throu
 const validRadar=d=>Array.isArray(d.timestamps)&&Array.isArray(d.industries?.['Financial Services'])&&d.industries['Financial Services'].length===d.timestamps.length;
 const against=(c,when)=>tooFew(c)?(c.now===c.before?'Same as ':fmt(Math.abs(c.now-c.before))+(c.now>c.before?' more':' fewer')+' than ')+when:percent(c)?(percent(c)>0?'▲ Up ':'▼ Down ')+Math.abs(percent(c))+'% vs '+when:'About level with '+when;
 const monthYear=s=>MONTHS[+s.slice(5,7)-1].slice(0,3)+' '+s.slice(0,4);
-const byQuarter=()=>'Each point is three months, through '+monthYear(quarters.at(-1).slice(0,5)+String(+quarters.at(-1).slice(-1)*3).padStart(2,'0'))+'.';
-// Same months and same counts as the comparison table.
-const counted=(c,source,updated,warn='',scope='')=>c&&{source,updated,warn,number:fmt(c.now),when:scope+period(year),change:against(c,period(year-1).replace('–','\u2060–\u2060')),labels:quarters,values:c.quarters,axis:byQuarter()};
+const byQuarter=quarters=>'Each point is three months, through '+monthYear(quarters.at(-1).slice(0,5)+String(+quarters.at(-1).slice(-1)*3).padStart(2,'0'))+'.';
+const counted=(c,source,updated,warn='',scope='')=>c&&{source,updated,warn,number:fmt(c.now),when:scope+period(c.year,c.lastMonth),change:against(c,period(c.year-1,c.lastMonth).replace('–','\u2060–\u2060')),labels:c.labels,values:c.quarters,axis:byQuarter(c.labels)};
 function csisTile(){
- if(!csis||csis.through<year+'-'+String(lastMonth).padStart(2,'0'))return null;
- return counted(tally(csis.entries.map(r=>[r.period,1])),'CSIS think tank',csis.reviewed);
+ if(!csis)return null;
+ return counted(tally(csis.entries.map(r=>[r.period,1]),upTo(csis.through)),'CSIS think tank',csis.reviewed);
 }
 // Cloudflare gives a share, not a count. This is the view its page opens on: US network attacks, by week.
 function radarTile(){
@@ -195,8 +198,13 @@ function noteText(id,picks){
 }
 const localDay=d=>{const raw=String(d||'');return raw.includes('T')?new Intl.DateTimeFormat('en-CA',{timeZone:'America/Indianapolis',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(raw)):raw.slice(0,10)};
 const dayName=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+// These two sources keep adding attacks to recent months. Only the Media Reports page has estimates.
+const FILLING={
+ 'documented.html':'Data is still filling in for recent months. The details page shows estimates, which may give a more accurate view of the trend.',
+ 'ransomware.html':'Data is still filling in for recent months, so this count will probably rise.'
+};
 function renderFeed(){
- const c=counts.all,w=counts.warnings,p=k=>M.paused(data[k]),u=k=>data[k]&&SOURCES[k].updated(data[k]);
+ const c=counts.own,w=c,p=k=>M.paused(data[k]),u=k=>data[k]&&SOURCES[k].updated(data[k]);
  // Headlines and the line below them are the owner's wording. Do not reword them.
  // [topic, headline, line, page, numbers, notes section, which bullets, extra link]
  const cards=[
@@ -217,11 +225,13 @@ function renderFeed(){
  const feed=$('feed'),report=feed.querySelector('.card');
  const html=([topic,title,line,href,t,id,picks,also],i)=>{
   const n=noteText(id,picks),day=localDay(t?.updated);
-  return `<article class="card" data-topic="${topic}" data-day="${day}" data-order="${i+1}"><div class="meta"><span>Data <i>·</i> <b>${topic}</b></span>${day?`<span>${t.dated||'Updated'} ${dayName(day)}</span>`:''}</div><div class="body"><div class="pic">${t?`<b>${esc(title)}</b><small>${t.axis}</small>${t.bars?`<div class="pair">${t.bars.map(([when,v])=>`<span>${when}</span><i style="width:${75*v/Math.max(...t.bars.map(r=>r[1]))}%"></i><em>${fmt(v)}</em>`).join('')}</div>`:'<div class="plot"></div>'}<small>Data source: ${t.source}</small>`:'<small class="warn">Data unavailable right now.</small>'}</div><div class="words"><h2><a href="${href}">${esc(title)}</a></h2><p class="by">${esc(line)}</p>${t?`${t.warn?`<p class="warn">${esc(t.warn)}</p>`:''}<p class="fig"><strong>${t.number}</strong> <span>${t.when}</span><br><b>${t.change}</b></p>`:''}${n.lines.map(x=>`<p>${esc(x)}</p>`).join('')}${n.ai&&n.lines.length?'<p class="ai">Note written by AI</p>':''}<p class="go"><a href="${href}" aria-label="See the full numbers: ${esc(title)}">See the full numbers →</a>${also?`<a href="${also[1]}">${esc(also[0])}</a>`:''}</p></div></div></article>`;
+  return `<article class="card" data-topic="${topic}" data-day="${day}" data-order="${i+1}"><div class="meta"><span>Data <i>·</i> <b>${topic}</b></span>${day?`<span>${t.dated||'Updated'} ${dayName(day)}</span>`:''}</div><div class="body"><div class="pic">${t?`<b>${esc(title)}</b><small>${t.axis}</small>${t.bars?`<div class="pair">${t.bars.map(([when,v])=>`<span>${when}</span><i style="width:${75*v/Math.max(...t.bars.map(r=>r[1]))}%"></i><em>${fmt(v)}</em>`).join('')}</div>`:'<div class="plot"></div>'}<small>Data source: ${t.source}</small>`:'<small class="warn">Data unavailable right now.</small>'}</div><div class="words"><h2><a href="${href}">${esc(title)}</a></h2><p class="by">${esc(line)}</p>${t?`${t.warn?`<p class="warn">${esc(t.warn)}</p>`:''}<p class="fig"><strong>${t.number}</strong> <span>${t.when}</span><br><b>${t.change}</b></p>${FILLING[href]?`<p class="filling">${FILLING[href]}</p>`:''}`:''}${n.lines.map(x=>`<p>${esc(x)}</p>`).join('')}${n.ai&&n.lines.length?'<p class="ai">Note written by AI</p>':''}<p class="go"><a href="${href}" aria-label="See the full numbers: ${esc(title)}">See the full numbers →</a>${also?`<a href="${also[1]}">${esc(also[0])}</a>`:''}</p></div></div></article>`;
  };
  $('loading').remove();
  report.insertAdjacentHTML('afterend',cards.map(html).join(''));
  feed.querySelectorAll('.card').forEach((el,i)=>{const t=i&&cards[i-1][4];if(t&&t.values)M.plot(el.querySelector('.plot'),t.labels,[{name:cards[i-1][1],color:BLUE,values:t.values}],{unit:t.unit||'',where:'All values are on the full page.'})});
+ // The whole card is a link: the title's link is stretched over it (home.css). The chart sits above that so pointing at it still shows values, so its clicks are passed on.
+ feed.addEventListener('click',e=>{if(e.target.closest('.plot'))e.target.closest('.card').querySelector('h2 a').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,ctrlKey:e.ctrlKey,metaKey:e.metaKey,shiftKey:e.shiftKey}))});
  const chips=[...$('topics').children];
  const pick=chip=>{chips.forEach(b=>b.setAttribute('aria-pressed',b===chip));feed.querySelectorAll('.card').forEach(el=>el.hidden=chip.value!=='All'&&el.dataset.topic!==chip.value)};
  chips.forEach(b=>b.addEventListener('click',()=>pick(b)));
@@ -239,10 +249,10 @@ async function start(){
  await Promise.all(tileFiles);
  const last=Object.keys(data).map(k=>SOURCES[k].last(data[k])).sort()[0];
  if(!last){$(home?'loading':'rowsText').textContent='The data could not be loaded. Please try again later.';if(!home)$('ransomware').hidden=true;return}
- year=+last.slice(0,4);lastMonth=+last.slice(5,7);
- for(let y=+FIRST;y<=year;y++)for(let q=1;q<=4;q++)if(y<year||q*3<=lastMonth)quarters.push(y+' Q'+q);
- const count=(keys,fin)=>Object.fromEntries(keys.filter(k=>data[k]).map(k=>[k,tally(SOURCES[k].count(data[k],fin))]));
+ ({year,lastMonth,quarters}=shared=upTo(last));
+ const count=(keys,fin)=>Object.fromEntries(keys.filter(k=>data[k]).map(k=>[k,tally(SOURCES[k].count(data[k],fin),home?upTo(SOURCES[k].last(data[k])):shared)]));
  counts={all:count(ROWS.all,false),financial:count(ROWS.financial,true),warnings:count(ROWS.warnings,false)};
+ counts.own={...counts.all,...counts.warnings};
  $('title').textContent=headline();
  if(home){renderFeed();renderUpdates();return}
  if(view==='financial')renderFilings();
