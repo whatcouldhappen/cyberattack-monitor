@@ -93,3 +93,7 @@ details{border-top:1px solid var(--line);margin-top:18px}summary{cursor:pointer;
 #ages{--bar:#dd9a7c}.ages-key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}.ages-key i{display:inline-block;width:18px;height:14px;margin-right:7px;vertical-align:-2px}
 .k-real{background:var(--bar)}.k-est{border:1px solid var(--bar);background:repeating-linear-gradient(135deg,var(--bar) 0 2.5px,#fff 2.5px 7px)}.ages-key .k-first,.ages-key .k-from{height:3px;vertical-align:4px;background:var(--s2)}.ages-key .k-from{background:var(--ink)}
 .export{margin-top:14px;align-items:flex-end}.export select{min-width:170px}
+/* Media Reports page: the choices are folded under the totals */
+.tools{margin:12px 0 18px;border-bottom:1px solid var(--line)}.tools[open]{padding-bottom:16px}
+.tools+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:760px){.ages-wrap .ages{min-width:300px;font-size:13px}.ages-wrap .ages th,.ages-wrap .ages td{padding-inline:3px}.ages-wrap{padding-inline:6px}}

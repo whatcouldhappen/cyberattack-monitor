@@ -93,7 +93,7 @@ function paint(){
    make('li','Treat the estimates as rough. They rest on only a few past months, and those varied: the increase in the first month alone ran from '+pct(Math.min(...first))+' to '+pct(Math.max(...first))+'.'),
    ...(d.note?[make('li',d.note)]:[]),
    ...(gap?[make('li','“No file” means we could not open Maryland’s file from that update. It does not mean zero.')]:[]),
-   make('li','Bars stop at six months so every month is measured the same way. Months keep growing after that, so these are not final totals. The filters at the top of the page do not change the chart or the table.'));
+   make('li','Bars stop at six months so every month is measured the same way. Months keep growing after that, so these are not final totals. The choices under “Totals and breakdowns” do not change the chart or the table.'));
   $('agesState').hidden=true;$('agesBox').hidden=false;if(data)paint();
  }catch(err){console.error(err);$('agesState').textContent='This table could not be loaded.'}
 })();
